@@ -4,6 +4,7 @@ import { TitleScene } from './TitleScene'
 import { enterFullscreen, isIosBrowser, isTouchDevice, usePhoneLayout } from '../game/layout'
 import { setSoundOn, sfx, useSoundOn } from '../game/sound'
 import { DocView } from './DocView'
+import { TitleConfirm } from './TitleConfirm'
 import { SpriteView } from './SpriteView'
 import './NameEntry.css'
 import { isNative } from '../game/native'
@@ -34,7 +35,7 @@ export function Title({ save, onNew, onContinue, onStudy }: { save: GameState | 
   const [cursor, setCursor] = useState(0)
   /** 十字ボタン・キーで カーソルを 動かしたか（スマホは そのときだけ 選択中の 枠を 出す） */
   const [keyNav, setKeyNav] = useState(false)
-  /** セーブが あるのに「はじめから」を 選んだ：上書きの 確認（0：やめる 1：はじめから） */
+  /** セーブが あるのに「はじめから」を 選んだ：上書きの 確認シート（0：つづきから 1：はじめから） */
   const [confirm, setConfirm] = useState<number | null>(null)
   /** プライバシーポリシーを 開いているか */
   const [privacy, setPrivacy] = useState(false)
@@ -50,9 +51,11 @@ export function Title({ save, onNew, onContinue, onStudy }: { save: GameState | 
     else if (hasSave) setConfirm(0)
     else onNew()
   }
-  const answer = (yes: boolean) => {
+  /** 確認シートの 答え：'new' はじめから／'continue' つづきから／'cancel' とじる */
+  const answer = (a: 'new' | 'continue' | 'cancel') => {
     setConfirm(null)
-    if (yes) onNew()
+    if (a === 'new') onNew()
+    else if (a === 'continue') onContinue()
   }
   useKeys((k) => {
     if (privacy) {
@@ -62,13 +65,14 @@ export function Title({ save, onNew, onContinue, onStudy }: { save: GameState | 
     if (confirm !== null) {
       if (k === 'up' || k === 'down' || k === 'left' || k === 'right') {
         sfx('cursor')
+        setKeyNav(true)
         setConfirm((c) => (c === 0 ? 1 : 0))
       } else if (k === 'ok') {
         sfx('select')
-        answer(confirm === 1)
+        answer(confirm === 1 ? 'new' : 'continue')
       } else if (k === 'cancel') {
         sfx('cancel')
-        answer(false)
+        answer('cancel')
       }
       return
     }
@@ -159,19 +163,17 @@ export function Title({ save, onNew, onContinue, onStudy }: { save: GameState | 
           <div className="title-ios">{tr('共有ボタン →「ホーム画面に追加」で、全画面で 遊べます', 'Tap Share → "Add to Home Screen" to play full screen')}</div>
         )}
       </div>
-      {confirm !== null && (
-        <div className="win title-confirm">
-          <p>
-            {tr('セーブデータが あります。', 'You have saved data.')}
-            <br />
-            {tr('はじめから 始めると、次に 記録したとき 今の データは 上書きされます。', 'If you start a new game, it will be overwritten the next time you save.')}
-          </p>
-          {[tr('やめる', 'Cancel'), tr('はじめから 始める', 'Start a new game')].map((o, i) => (
-            <div key={o} className={`opt ${i === confirm ? 'on' : ''}`} onPointerEnter={() => setConfirm(i)} onClick={() => answer(i === 1)}>
-              {o}
-            </div>
-          ))}
-        </div>
+      {confirm !== null && save && sum && (
+        <TitleConfirm
+          save={save}
+          sum={sum}
+          cursor={confirm}
+          keyNav={keyNav}
+          onCursor={setConfirm}
+          onCancel={() => answer('cancel')}
+          onContinue={() => answer('continue')}
+          onNew={() => answer('new')}
+        />
       )}
       <div className="title-links">
         {/* Web 版だけ：関数の 解説ページ（検索から 来た 人にも、遊んでいる 人にも） */}

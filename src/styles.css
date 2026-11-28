@@ -5068,25 +5068,6 @@ html:lang(en) .fpad-label {
   min-height: 52px;
 }
 
-/* タイトル：はじめから の 上書き確認 */
-.title-screen .title-confirm {
-  position: fixed;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 20;
-  width: min(90%, 520px);
-  font-size: 2.4cqw;
-  line-height: 1.6;
-}
-.title-confirm p {
-  margin: 0 0 0.6em;
-}
-.phone .title-confirm {
-  font-size: 15px;
-  padding: 14px 16px;
-}
-
 /* 背の 低い スマホ（iPhone SE など）：タイトルと 戦闘の 数式を つめる */
 @media (max-height: 700px) {
   .phone .title-screen {
