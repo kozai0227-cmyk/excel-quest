@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
-import { DialogBox, type DialogReq } from './DialogBox'
+import { StoryLine, StoryTop } from './StoryLine'
 import { usePhoneLayout } from '../game/layout'
 import { jingle, sfx, useBgm } from '../game/sound'
 import { tr, tra } from '../game/lang'
@@ -19,7 +19,7 @@ interface Step {
 }
 
 const SENIOR = tr('神崎 先輩', 'Kanzaki')
-const SENIOR_COLOR = '#2d4f86'
+const SENIOR_COLOR = '#3f6cb8'
 const ME_COLOR = '#c8283c'
 
 const PROLOGUE: Step[] = [
@@ -661,16 +661,7 @@ export function Prologue({ name, onDone, steps: STEPS = PROLOGUE }: { name: stri
   }) // eslint-disable-line react-hooks/exhaustive-deps
 
   const speaker = step.speaker === 'senior' ? SENIOR : step.speaker === 'me' ? name : undefined
-  const req: DialogReq | null = step.text
-    ? {
-        id: i,
-        speaker,
-        pages: [step.text.replace('{name}', name)],
-        variant: 'modern',
-        tagColor: step.speaker === 'senior' ? SENIOR_COLOR : ME_COLOR,
-        resolve: next,
-      }
-    : null
+  const firstLine = STEPS.findIndex((s) => s.text)
 
   return (
     <div className={`prologue ${storm ? 'storming' : ''}`}>
@@ -683,10 +674,17 @@ export function Prologue({ name, onDone, steps: STEPS = PROLOGUE }: { name: stri
       {step.fx === 'white' && <div className="white-out" />}
       {step.fx === 'wake' && <div className="white-in" />}
       {step.fx === 'black' && <div className="black-out" />}
-      {req && <DialogBox key={i} req={req} />}
-      <button className="skip" onClick={finish}>
-        SKIP ▶▶
-      </button>
+      {step.text && (
+        <StoryLine
+          id={i}
+          speaker={speaker}
+          color={step.speaker === 'senior' ? SENIOR_COLOR : step.speaker === 'me' ? ME_COLOR : undefined}
+          text={step.text.replace('{name}', name)}
+          hint={i === firstLine}
+          onNext={next}
+        />
+      )}
+      <StoryTop progress={(i + 1) / STEPS.length} onSkip={finish} />
     </div>
   )
 }

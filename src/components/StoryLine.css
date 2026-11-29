@@ -1,0 +1,314 @@
+/* ================= プロローグ・エピローグの 会話ウインドウ（戦闘の メッセージ窓と おそろいの 半透明カード） ================= */
+.sl-tap {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sl-win {
+  --sl-tone: rgba(255, 255, 255, 0.55);
+  position: absolute;
+  z-index: 21;
+  left: 4%;
+  right: 4%;
+  bottom: 3.5%;
+  min-height: 21%;
+  box-sizing: border-box;
+  padding: 2.4cqw 3.2cqw 1.6cqw 4.4cqw;
+  border-radius: 2cqw;
+  color: #f4f6fb;
+  font-family: 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic', sans-serif;
+  font-size: 2.6cqw;
+  line-height: 1.75;
+  letter-spacing: 0.02em;
+  background: linear-gradient(rgba(20, 27, 46, 0.86), rgba(9, 12, 22, 0.93));
+  box-shadow:
+    0 0 0 0.15cqw rgba(255, 255, 255, 0.16),
+    0 1.2cqw 3cqw rgba(0, 0, 0, 0.5);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+  transform-origin: 50% 100%;
+  animation: slIn 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.12);
+  transition: transform 0.08s ease;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.sl-win:active {
+  transform: scale(0.992);
+}
+/* 左の 色の すじ：話す 人の 色（先輩は 青、主人公は 赤、地の文は 白っぽい） */
+.sl-win::before {
+  content: '';
+  position: absolute;
+  left: 1.3cqw;
+  top: 1.8cqw;
+  bottom: 1.8cqw;
+  width: 0.55cqw;
+  border-radius: 99px;
+  background: var(--sl-tone);
+  box-shadow: 0 0 1.2cqw var(--sl-tone);
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+.sl-win.sl-narr::before {
+  box-shadow: none;
+  opacity: 0.6;
+}
+
+/* 名札：窓の 上の 縁に のる */
+.sl-tag {
+  position: absolute;
+  top: 0;
+  left: 2.6cqw;
+  translate: 0 -55%;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  font-size: 0.74em;
+  line-height: 1;
+  animation: slTag 0.26s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.sl-name {
+  padding: 0.5em 1.1em;
+  border-radius: 999px;
+  background: var(--sl-tone);
+  color: #fff;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  box-shadow:
+    inset 0 0.1em 0 rgba(255, 255, 255, 0.28),
+    0 0.3em 0.8em rgba(0, 0, 0, 0.4);
+}
+.sl-think {
+  padding: 0.38em 0.8em;
+  border-radius: 999px;
+  background: rgba(14, 18, 32, 0.92);
+  color: #c4cee4;
+  font-size: 0.86em;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  box-shadow: inset 0 0 0 0.12em rgba(196, 206, 228, 0.35);
+}
+
+.sl-text {
+  margin: 0;
+  padding-top: 0.25em;
+  animation: slText 0.2s ease-out;
+}
+.sl-narr .sl-text {
+  padding-top: 0;
+  color: #dde3f0;
+}
+.sl-thought .sl-text {
+  color: #c9d4ea;
+}
+/* まだ 送っていない 文字：場所だけ とっておき、行が がたつかない ように */
+.sl-rest {
+  visibility: hidden;
+}
+
+/* 右下：次へ の 丸ボタン（打ち終わると 金色で はずむ） */
+.sl-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.8em;
+  min-height: 1.9em;
+  margin-top: 0.2em;
+}
+.sl-next {
+  display: grid;
+  place-items: center;
+  width: 1.75em;
+  height: 1.75em;
+  border-radius: 50%;
+  font-size: 0.92em;
+  color: rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.08);
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+.sl-foot.ready .sl-next {
+  color: #3a2a06;
+  background: linear-gradient(#ffe27a, #f5b62a);
+  box-shadow:
+    0 0.14em 0 #b47b10,
+    0 0.3em 0.8em rgba(245, 182, 42, 0.35);
+  animation: slBob 1s ease-in-out infinite;
+}
+.sl-hint {
+  font-size: 0.72em;
+  font-weight: 700;
+  color: #ffe27a;
+  letter-spacing: 0.06em;
+  animation: slHint 0.4s ease-out both, slPulse 1.6s 0.4s ease-in-out infinite;
+}
+
+/* ---- 上：物語の 進み具合と SKIP ---- */
+.sl-top {
+  position: absolute;
+  z-index: 30;
+  top: 2.5%;
+  left: 4%;
+  right: 2.5%;
+  display: flex;
+  align-items: center;
+  gap: 2cqw;
+  pointer-events: none;
+}
+.sl-progress {
+  flex: 1;
+  height: 0.7cqw;
+  border-radius: 99px;
+  background: rgba(10, 14, 26, 0.45);
+  box-shadow: inset 0 0 0 0.1cqw rgba(255, 255, 255, 0.25);
+  overflow: hidden;
+}
+.sl-progress i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #ffd45a, #ffb020);
+  box-shadow: 0 0 0.8cqw rgba(255, 196, 60, 0.6);
+  transition: width 0.4s cubic-bezier(0.3, 0.9, 0.3, 1);
+}
+.sl-skip {
+  pointer-events: auto;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 2.4em;
+  padding: 0 1.1em;
+  border: none;
+  border-radius: 999px;
+  font-family: 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  font-size: 1.7cqw;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #fff;
+  background: rgba(10, 14, 26, 0.5);
+  box-shadow: inset 0 0 0 0.1em rgba(255, 255, 255, 0.35);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.18s ease, transform 0.08s ease, box-shadow 0.18s ease;
+}
+.sl-skip:active {
+  transform: scale(0.95);
+}
+.sl-skip-ico {
+  font-size: 0.8em;
+  letter-spacing: -0.15em;
+  opacity: 0.85;
+}
+.sl-skip.armed {
+  background: #d8434f;
+  box-shadow:
+    inset 0 0.1em 0 rgba(255, 255, 255, 0.3),
+    0 0.3em 0.9em rgba(216, 67, 79, 0.45);
+  animation: slArm 0.28s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.sl-skip:focus-visible {
+  outline: 0.18em solid #ffd45a;
+  outline-offset: 0.15em;
+}
+
+@keyframes slIn {
+  from {
+    opacity: 0;
+    transform: translateY(1.5cqw) scale(0.97);
+  }
+}
+@keyframes slTag {
+  from {
+    opacity: 0;
+    scale: 0.7;
+  }
+}
+@keyframes slText {
+  from {
+    opacity: 0.2;
+  }
+}
+@keyframes slBob {
+  50% {
+    transform: translateY(0.14em);
+  }
+}
+@keyframes slHint {
+  from {
+    opacity: 0;
+    transform: translateX(0.6em);
+  }
+}
+@keyframes slPulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+@keyframes slArm {
+  from {
+    scale: 0.85;
+  }
+}
+
+/* ---- スマホ ---- */
+.phone .sl-win {
+  left: 10px;
+  right: 10px;
+  bottom: 12px;
+  min-height: 132px;
+  padding: 18px 16px 10px 28px;
+  border-radius: 16px;
+  font-size: 15.5px;
+  line-height: 1.7;
+}
+.phone .sl-win::before {
+  left: 12px;
+  top: 16px;
+  bottom: 16px;
+  width: 4px;
+}
+.phone .sl-tag {
+  left: 16px;
+  font-size: 12.5px;
+}
+.phone .sl-next {
+  font-size: 16px;
+}
+.phone .sl-hint {
+  font-size: 12px;
+}
+.phone .sl-top {
+  top: 10px;
+  left: 14px;
+  right: 10px;
+  gap: 12px;
+}
+.phone .sl-progress {
+  height: 5px;
+}
+.phone .sl-skip {
+  font-size: 13px;
+  min-height: 36px;
+  padding: 0 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sl-win,
+  .sl-tag,
+  .sl-text,
+  .sl-hint,
+  .sl-skip.armed,
+  .sl-foot.ready .sl-next {
+    animation: none;
+  }
+  .sl-progress i {
+    transition: none;
+  }
+}
