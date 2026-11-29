@@ -4,6 +4,28 @@ import { useInputMode } from '../game/inputMode'
 import { Portrait, type PortraitSrc } from './Portrait'
 import { cue, sfx } from '../game/sound'
 import { npcName } from '../data/en'
+import './DialogBox.css'
+
+/** 動きを 減らす 設定なら 文字送りを せず すぐ 全部 出す */
+const calm = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+
+// 会話の 中の 関数名・数式・セル番地・エラー表示は 学ぶ 言葉なので、金色の 札に して 目立たせる
+const FUNCS = new Set(
+  'SUM AVERAGE COUNT COUNTA COUNTIF COUNTIFS SUMIF SUMIFS AVERAGEIF AVERAGEIFS MAX MIN MAXIFS MINIFS ROUND ROUNDUP ROUNDDOWN IF IFS AND OR NOT VLOOKUP XLOOKUP HLOOKUP INDEX MATCH IFERROR LEN LEFT RIGHT MID FIND TRIM SUBSTITUTE TEXT VALUE WEEKDAY MONTH DAY YEAR DATE DATEDIF EDATE EOMONTH TODAY DAYS CONCAT TEXTJOIN UNIQUE FILTER SORT TRUE FALSE'.split(' '),
+)
+const TERM = /(=?[A-Z][A-Z0-9]*(?:\.[A-Z]+)?\([^()]*\)|#(?:REF!|DIV\/0!|N\/A|NAME\?|VALUE!)|\b[A-Z]{2,}[A-Z0-9]*\b|(?<![A-Za-z0-9$])\$?[A-Z]{1,2}\$?[0-9]{1,4}(?::\$?[A-Z]{1,2}\$?[0-9]{1,4})?(?![A-Za-z0-9]))/g
+const isTerm = (w: string) => !/^[A-Z]{2,}[A-Z0-9]*$/.test(w) || FUNCS.has(w)
+function withTerms(text: string) {
+  return text.split(TERM).map((part, i) =>
+    i % 2 && isTerm(part) ? (
+      <b key={i} className="dlg-term">
+        {part}
+      </b>
+    ) : (
+      part
+    ),
+  )
+}
 
 export interface DialogReq {
   id: number
@@ -52,9 +74,10 @@ export function DialogBox({ req }: { req: DialogReq }) {
 
   useEffect(() => {
     if (!typing) return
+    if (!modern && calm()) return setShown(text.length)
     const t = setTimeout(() => setShown((n) => n + 1), modern ? 28 : 22)
     return () => clearTimeout(t)
-  }, [typing, shown, modern])
+  }, [typing, shown, modern, text.length])
 
   const advance = () => {
     if (typing) return setShown(text.length)
@@ -103,31 +126,64 @@ export function DialogBox({ req }: { req: DialogReq }) {
     </div>
   )
 
-  return (
-    <>
-      {modern && choices}
-      <div
-        className={`${modern ? 'vn-win' : 'win dlg'} dialog-win ${req.portrait ? 'has-portrait' : ''} ${req.speaker ? 'named' : ''} ${choosing ? 'choosing' : ''}`}
-        onClick={advance}
-      >
-        {!modern && choices}
-        {req.portrait && <Portrait src={req.portrait} />}
-        <div className="dialog-body">
-          {req.speaker && (
-            <div className="speaker" style={modern && req.tagColor ? { background: req.tagColor } : undefined}>
-              {npcName(req.speaker)}
-            </div>
-          )}
-          <div className="dialog-text">
-            {text.slice(0, shown)}
-            {!typing && !choosing && (
-              <span className="next" aria-hidden="true">
-                ▼
-              </span>
+  if (modern)
+    return (
+      <>
+        {choices}
+        <div className={`vn-win dialog-win ${req.portrait ? 'has-portrait' : ''} ${req.speaker ? 'named' : ''} ${choosing ? 'choosing' : ''}`} onClick={advance}>
+          {req.portrait && <Portrait src={req.portrait} />}
+          <div className="dialog-body">
+            {req.speaker && (
+              <div className="speaker" style={req.tagColor ? { background: req.tagColor } : undefined}>
+                {npcName(req.speaker)}
+              </div>
             )}
+            <div className="dialog-text">
+              {text.slice(0, shown)}
+              {!typing && !choosing && (
+                <span className="next" aria-hidden="true">
+                  ▼
+                </span>
+              )}
+            </div>
           </div>
         </div>
+      </>
+    )
+
+  // フィールドの 会話：戦闘の メッセージ窓・状態カードと おそろいの 半透明カード。
+  // 顔は 角の 丸い 額に、名前は 上の 縁の 札に。まだ 送っていない 文字の 場所も とっておき、行が がたつかない
+  const pages = req.pages.length
+  const dots = Math.min(pages, 6)
+  const at = pages > 6 ? Math.round((page / (pages - 1)) * 5) : page
+  return (
+    <div
+      className={`win dlg dialog-win ${req.portrait ? 'has-portrait' : ''} ${req.speaker ? 'named' : ''} ${choosing ? 'choosing' : ''}`}
+      onClick={advance}
+    >
+      {choices}
+      {req.portrait && <Portrait key={`f-${req.id}`} src={req.portrait} className="portrait dlg-face" />}
+      <div className="dialog-body">
+        {req.speaker && <div className="speaker">{npcName(req.speaker)}</div>}
+        <p key={page} className="dialog-text dlg-text" role="status" aria-live="polite" aria-label={text}>
+          <span aria-hidden="true">{withTerms(text.slice(0, shown))}</span>
+          <span className="dlg-rest" aria-hidden="true">
+            {text.slice(shown)}
+          </span>
+        </p>
       </div>
-    </>
+      {!choosing && (
+        <div className="dlg-foot" aria-hidden="true">
+          {dots > 1 && (
+            <span className="dlg-dots">
+              {Array.from({ length: dots }, (_, n) => (
+                <i key={n} className={n < at ? 'done' : n === at ? 'now' : ''} />
+              ))}
+            </span>
+          )}
+          <span className={`dlg-next ${typing ? 'wait' : ''}`}>▼</span>
+        </div>
+      )}
+    </div>
   )
 }
