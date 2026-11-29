@@ -1,0 +1,427 @@
+/* 全章解放（購入画面）：上に ごほうびの 見出し、まん中に 章の 道すじ、下に いつも 見える ボタン */
+.unlock {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  font-size: 1.55cqw;
+  line-height: 1.45;
+  color: #eef3ff;
+  text-shadow: none;
+  background:
+    radial-gradient(ellipse 80% 45% at 50% 0%, rgba(255, 196, 70, 0.2), transparent 70%),
+    linear-gradient(180deg, #17203c 0%, #0b1022 60%, #070a16 100%);
+  animation: ul-fade 0.25s ease-out both;
+}
+.phone .unlock {
+  font-size: 15px;
+}
+.ul-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 18% 22%, rgba(120, 160, 255, 0.12), transparent 30%),
+    radial-gradient(circle at 85% 70%, rgba(95, 208, 142, 0.08), transparent 35%);
+}
+.ul-close {
+  position: absolute;
+  top: calc(0.8em + env(safe-area-inset-top));
+  left: 0.8em;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 2.3em;
+  height: 2.3em;
+  padding: 0;
+  font: inherit;
+  font-size: 1em;
+  line-height: 1;
+  color: #c7d0ea;
+  cursor: pointer;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: transform 0.08s, background-color 0.15s;
+}
+.ul-close:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+.ul-close:active {
+  transform: scale(0.9);
+}
+.ul-scroll {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: calc(1.4em + env(safe-area-inset-top)) 1.2em 0.8em;
+}
+.ul-scroll > * {
+  width: min(100%, 46em);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* 見出し：光の すじが 回る 金色の メダル */
+.ul-hero {
+  text-align: center;
+}
+.ul-badge {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 4.2em;
+  height: 4.2em;
+  margin: 0 auto 0.55em;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 32%, #fff0a8, #ffc23a 55%, #e08a12);
+  box-shadow:
+    0 0 0 0.35em rgba(255, 200, 70, 0.18),
+    0 0.45em 1.4em rgba(255, 170, 40, 0.4),
+    inset 0 -0.25em 0 rgba(160, 80, 0, 0.35),
+    inset 0 0.15em 0 rgba(255, 255, 255, 0.6);
+  animation: ul-badge 0.6s 0.05s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+.ul-badge span {
+  position: relative;
+  font-size: 2em;
+  line-height: 1;
+  filter: drop-shadow(0 0.06em 0 rgba(120, 60, 0, 0.45));
+}
+.ul-rays {
+  position: absolute;
+  inset: -1.6em;
+  z-index: -1;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 215, 110, 0.28) 0deg 10deg, transparent 10deg 30deg);
+  -webkit-mask: radial-gradient(circle, #000 35%, transparent 70%);
+  mask: radial-gradient(circle, #000 35%, transparent 70%);
+  animation: ul-spin 14s linear infinite;
+}
+.ul-hero h2 {
+  margin: 0 0 0.3em;
+  font-size: 1.6em;
+  line-height: 1.25;
+  color: #ffd76a;
+}
+.is-owned .ul-hero h2 {
+  color: #8ff0b4;
+}
+.ul-lead {
+  display: flex;
+  flex-direction: column;
+  margin: 0 auto;
+  max-width: 34em;
+  font-size: 0.95em;
+  color: #c3cce4;
+}
+
+/* ごほうびの 札 3枚 */
+.ul-perks {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.55em;
+  margin-top: 1em;
+  margin-bottom: 0;
+  padding: 0;
+  list-style: none;
+}
+.ul-perks li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.05em;
+  padding: 0.6em 0.3em 0.55em;
+  text-align: center;
+  border: 1px solid rgba(255, 215, 110, 0.22);
+  border-radius: 0.9em;
+  background: linear-gradient(180deg, rgba(255, 210, 90, 0.12), rgba(255, 210, 90, 0.03));
+  animation: ul-rise 0.4s cubic-bezier(0.2, 1.2, 0.4, 1) both;
+}
+.ul-perks li > span {
+  font-size: 1.25em;
+  line-height: 1.2;
+}
+.ul-perks b {
+  font-size: 1.1em;
+  line-height: 1.2;
+  color: #fff;
+}
+.ul-perks small {
+  font-size: 0.72em;
+  line-height: 1.25;
+  color: #b3bdd8;
+}
+
+/* 章の 道すじ：無料の 章は 緑の ✓、この 先の 章は 鍵 */
+.ul-road {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45em 0.6em;
+  margin-top: 0.9em;
+  margin-bottom: 0;
+  padding: 0;
+  list-style: none;
+}
+.phone .ul-road {
+  grid-template-columns: 1fr;
+}
+.ul-ch {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  min-width: 0;
+  padding: 0.5em 0.7em;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 0.9em;
+  background: rgba(255, 255, 255, 0.05);
+  animation: ul-rise 0.4s cubic-bezier(0.2, 1.2, 0.4, 1) both;
+}
+.ul-dot {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.1em;
+  height: 2.1em;
+  font-size: 0.95em;
+  font-weight: 700;
+  line-height: 1;
+  border-radius: 50%;
+}
+.is-free .ul-dot {
+  color: #0d2a19;
+  background: #5fd08e;
+  box-shadow: inset 0 -0.15em 0 rgba(0, 0, 0, 0.18);
+}
+.is-locked .ul-dot {
+  font-size: 0.85em;
+  background: linear-gradient(#3a4466, #283050);
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 215, 110, 0.55),
+    0 0 0.6em rgba(255, 200, 70, 0.18);
+}
+.is-open .ul-dot {
+  color: #3a2200;
+  background: linear-gradient(#ffe27a, #ffb52e);
+  box-shadow: inset 0 -0.15em 0 rgba(160, 80, 0, 0.3);
+}
+.unlock:not(.is-owned) .is-free {
+  opacity: 0.78;
+}
+.is-locked,
+.is-open {
+  border-color: rgba(255, 215, 110, 0.2);
+}
+.ul-ch-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+.ul-ch-text b {
+  overflow: hidden;
+  font-size: 0.98em;
+  line-height: 1.3;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: #fff;
+}
+.ul-ch-text em {
+  margin-right: 0.45em;
+  font-style: normal;
+  font-size: 0.8em;
+  color: #ffd76a;
+}
+.is-free .ul-ch-text em {
+  color: #8ff0b4;
+}
+.ul-ch-text small {
+  overflow: hidden;
+  font-size: 0.74em;
+  line-height: 1.35;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: #a6b1cf;
+}
+.ul-pill {
+  flex: none;
+  padding: 0.12em 0.6em;
+  font-size: 0.7em;
+  font-weight: 700;
+  color: #8ff0b4;
+  border-radius: 1em;
+  background: rgba(95, 208, 142, 0.16);
+}
+.ul-note {
+  margin-top: 0.9em;
+  margin-bottom: 0;
+  font-size: 0.85em;
+  text-align: center;
+  color: #c3cce4;
+}
+
+/* 下に いつも 見える ボタン（スクロールしても 親指の 届く 所に） */
+.ul-foot {
+  position: relative;
+  flex: none;
+  padding: 0.85em 1.2em calc(0.9em + env(safe-area-inset-bottom));
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(180deg, rgba(14, 19, 38, 0.92), #0a0e1e);
+  box-shadow: 0 -0.8em 1.6em rgba(4, 7, 16, 0.55);
+}
+.ul-foot > * {
+  width: min(100%, 30em);
+  margin-left: auto;
+  margin-right: auto;
+}
+.ul-msg {
+  margin-top: 0;
+  margin-bottom: 0.6em;
+  padding: 0.45em 0.8em;
+  font-size: 0.88em;
+  text-align: center;
+  color: #ffe08a;
+  border-radius: 0.7em;
+  background: rgba(255, 200, 70, 0.12);
+  animation: ul-rise 0.3s ease-out both;
+}
+.ul-btns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.55em;
+}
+.ul-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45em;
+  min-height: 2.7em;
+  padding: 0.5em 0.8em;
+  font: inherit;
+  font-size: 0.95em;
+  font-weight: 700;
+  cursor: pointer;
+  border-radius: 0.9em;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    transform 0.08s ease-out,
+    box-shadow 0.08s ease-out,
+    background-color 0.15s,
+    filter 0.15s;
+}
+.ul-btn.primary {
+  grid-column: 1 / -1;
+  min-height: 3em;
+  font-size: 1.1em;
+  color: #3a2200;
+  border: 2px solid #fff6d2;
+  background: linear-gradient(#ffe27a, #ffb52e);
+  box-shadow:
+    0 0.28em 0 #a5560a,
+    0 0.5em 1.2em rgba(0, 0, 0, 0.35);
+}
+.is-owned .ul-btn.primary {
+  color: #0d2a19;
+  border-color: #d8ffe6;
+  background: linear-gradient(#8ff0b4, #4cc47e);
+  box-shadow:
+    0 0.28em 0 #227a4a,
+    0 0.5em 1.2em rgba(0, 0, 0, 0.35);
+}
+.ul-btn.primary:active {
+  transform: translateY(0.22em);
+  box-shadow: 0 0.06em 0 #a5560a;
+}
+.is-owned .ul-btn.primary:active {
+  box-shadow: 0 0.06em 0 #227a4a;
+}
+.ul-btn.ghost {
+  color: #c7d0ea;
+  border: 2px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: 0 0.2em 0 rgba(0, 0, 0, 0.4);
+}
+/* ボタンが 2つ（購入以外 1つ）の ときは 横いっぱい */
+.ul-btn.ghost:last-child:nth-child(2) {
+  grid-column: 1 / -1;
+}
+.ul-btn.ghost:active {
+  transform: translateY(0.16em);
+  box-shadow: 0 0.04em 0 rgba(0, 0, 0, 0.4);
+  background: rgba(255, 255, 255, 0.1);
+}
+.ul-btn:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+@media (hover: hover) {
+  .ul-btn.primary:hover {
+    filter: brightness(1.06);
+  }
+  .ul-btn.ghost:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
+}
+/* キー操作の ときだけ 金色の 枠 */
+.unlock.key-nav .ul-btn.on {
+  outline: 3px solid #ffd25a;
+  outline-offset: 3px;
+}
+.ul-fine {
+  margin-top: 0.65em;
+  margin-bottom: 0;
+  font-size: 0.68em;
+  line-height: 1.45;
+  text-align: center;
+  color: #8994b0;
+}
+.phone .ul-btn {
+  min-height: 50px;
+}
+.phone .ul-btn.primary {
+  min-height: 56px;
+}
+
+@keyframes ul-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ul-badge {
+  from {
+    opacity: 0;
+    transform: scale(0.3) rotate(-90deg);
+  }
+}
+@keyframes ul-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes ul-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.6em);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .unlock,
+  .ul-badge,
+  .ul-rays,
+  .ul-perks li,
+  .ul-ch,
+  .ul-msg {
+    animation: none;
+  }
+  .ul-btn,
+  .ul-close {
+    transition: none;
+  }
+}
