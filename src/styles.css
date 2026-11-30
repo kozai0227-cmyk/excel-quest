@@ -1217,15 +1217,6 @@ button {
   right: 3%;
   font-size: 2.6cqw;
 }
-.battle-cmds .combo-win {
-  right: 3%;
-  top: 3%;
-  font-size: 2.4cqw;
-  border: none;
-  outline: none;
-  background: transparent;
-  color: #ffb040;
-}
 .question-win {
   left: 3%;
   right: 3%;
@@ -3082,12 +3073,6 @@ html:lang(en) .fpad-label {
   min-width: 0;
   padding: 6px 10px;
   font-size: 14px;
-}
-.phone .screen .battle-cmds .combo-win {
-  top: 8px;
-  right: 8px;
-  padding: 0;
-  font-size: 15px;
 }
 .phone .boss-area {
   top: 16%;
@@ -7480,17 +7465,9 @@ html:lang(en) .fpad-label {
   pointer-events: none;
   transition: opacity 0.12s;
 }
-.flinch-next {
-  display: block;
-  margin-top: 0.2em;
-  font-size: 0.8em;
-  color: #ffe070;
-  animation: rageTag 0.9s ease-in-out infinite;
-}
 @media (prefers-reduced-motion: reduce) {
   .battle.rage::after,
-  .boss-tag.enraged,
-  .flinch-next {
+  .boss-tag.enraged {
     animation: none;
   }
 }

@@ -26,6 +26,7 @@ import { judgeFormula } from '../game/judge'
 import { markWeak, questionKey } from '../game/weak'
 import { BossVisual } from './BossVisual'
 import { BattleWin } from './BattleWin'
+import { ComboBadge } from './ComboBadge'
 import { BattleLose, type Missed } from './BattleLose'
 import { hasBossArt } from '../game/bossArt'
 import { cue, sfx, sfxNow, useBgm } from '../game/sound'
@@ -701,6 +702,8 @@ export function Battle({ bossId, tutorial, rematch, strike, scene = 'boss', gs, 
         ))}
       </div>
 
+      {phase !== 'win' && phase !== 'lose' && <ComboBadge combo={combo} boss={!!boss.boss} />}
+
       {phase === 'question' && q && portal(
         <div className={`win question-win ${mode} ${touchFormula ? 'touch-q' : ''}`}>
           {boss.boss && (
@@ -768,10 +771,6 @@ export function Battle({ bossId, tutorial, rematch, strike, scene = 'boss', gs, 
               </div>
             </div>
           )}
-          <div className="win combo-win">
-            {combo >= 2 ? tr(`🔥 ${combo}れんぞく`, `🔥 ${combo} streak`) : '　'}
-            {boss.boss && combo % FLINCH_STREAK === FLINCH_STREAK - 1 && <span className="flinch-next">{tr('あと1問で ひるむ！', '1 more to flinch!')}</span>}
-          </div>
         </div>
       )}
 
