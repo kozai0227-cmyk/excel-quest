@@ -1,0 +1,348 @@
+/* ================= 戦闘の 出題窓・PC の コマンド（メッセージ窓・名札と おそろいの 半透明カード） ================= */
+
+/* ---- 出題窓（スマホ・PC 共通。スマホの 数式問題は 画面下の 専用シートなので そのまま） ---- */
+.battle .question-win {
+  --q-tone: #3fd6b8;
+  border: none;
+  outline: none;
+  border-radius: 2cqw;
+  padding: 2cqw 2.6cqw 2.4cqw;
+  background: linear-gradient(rgba(20, 27, 46, 0.92), rgba(9, 12, 22, 0.96));
+  box-shadow:
+    0 0 0 0.15cqw rgba(255, 255, 255, 0.16),
+    inset 0 0.25cqw 0 color-mix(in srgb, var(--q-tone) 70%, transparent),
+    0 1.2cqw 3cqw rgba(0, 0, 0, 0.55);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  transform-origin: 50% 100%;
+  animation: bpIn 0.26s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+}
+.battle .question-win.defense {
+  --q-tone: #ff7a7a;
+  border: none;
+  background: linear-gradient(rgba(56, 18, 26, 0.93), rgba(22, 8, 14, 0.96));
+}
+@keyframes bpIn {
+  from {
+    opacity: 0;
+    transform: translateY(2cqw) scale(0.98);
+  }
+}
+
+/* 攻撃／防御の 札：色つきの 小さな ピル */
+.battle .question-win .q-mode {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  margin: 0 0 0.2em;
+  padding: 0.25em 0.8em;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--q-tone) 18%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--q-tone) 45%, transparent);
+  color: color-mix(in srgb, var(--q-tone) 55%, #fff);
+}
+.battle .question-win .q-rage {
+  margin-left: 0;
+}
+
+/* 残り時間：丸い 溝に */
+.battle .question-win .timer {
+  height: 1cqw;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 0.15cqw 0.3cqw rgba(0, 0, 0, 0.5);
+}
+.battle .question-win .timer-fill {
+  border-radius: 99px;
+}
+.battle .question-win .timer-mark {
+  border-radius: 99px;
+  box-shadow: 0 0 0.5cqw rgba(255, 255, 255, 0.7);
+}
+
+.battle .question-win .q-text {
+  color: #fff3c4;
+  font-size: 1.12em;
+  line-height: 1.5;
+}
+
+/* スマホ：角の 丸い カードに（ボタンは これまでの 立体ボタン） */
+.phone .screen .battle .question-win {
+  padding: 12px 12px 12px;
+  border-radius: 18px;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.16),
+    inset 0 2px 0 color-mix(in srgb, var(--q-tone) 70%, transparent),
+    0 -8px 28px rgba(0, 0, 0, 0.45);
+}
+.phone .battle .question-win .q-mode {
+  font-size: 12px;
+  padding: 3px 10px;
+}
+.phone .battle .question-win .timer {
+  height: 7px;
+}
+.phone .battle .question-win .q-text {
+  font-size: 17px;
+}
+
+/* ---- PC の 選択肢：キーの 番号つきの タイル（マウスを のせても、矢印キーでも 光る） ---- */
+.app:not(.phone) .battle .q-choices {
+  gap: 1cqw;
+}
+.app:not(.phone) .battle .q-choices .opt {
+  display: flex;
+  align-items: center;
+  gap: 1.2cqw;
+  min-height: 5.4cqw;
+  padding: 0.9cqw 1.4cqw;
+  border-radius: 1.3cqw;
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow:
+    inset 0 0 0 0.15cqw rgba(255, 255, 255, 0.14),
+    0 0.35cqw 0 rgba(0, 0, 0, 0.45);
+  color: #fff;
+  white-space: normal;
+  transition:
+    transform 0.12s ease,
+    background 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.app:not(.phone) .battle .q-choices .opt.on::before {
+  content: none;
+}
+.app:not(.phone) .battle .q-choices .opt.on {
+  background: color-mix(in srgb, var(--q-tone) 22%, transparent);
+  box-shadow:
+    inset 0 0 0 0.2cqw var(--q-tone),
+    0 0 1.6cqw color-mix(in srgb, var(--q-tone) 35%, transparent),
+    0 0.35cqw 0 rgba(0, 0, 0, 0.45);
+  transform: translateY(-0.2cqw);
+}
+.app:not(.phone) .battle .q-choices .opt:active:not(.yes):not(.no):not(.dim) {
+  transform: translateY(0.25cqw);
+  box-shadow: inset 0 0 0 0.2cqw var(--q-tone);
+}
+/* 番号は キーボードの キーの 形に */
+.app:not(.phone) .battle .q-choices .num {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  min-width: 3cqw;
+  height: 3cqw;
+  border-radius: 0.6cqw;
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 0 0 0 0.12cqw rgba(255, 255, 255, 0.28),
+    0 0.25cqw 0 rgba(0, 0, 0, 0.5);
+  color: #dfe6f2;
+  font-size: 0.78em;
+  opacity: 1;
+}
+.app:not(.phone) .battle .q-choices .opt.on .num {
+  background: var(--q-tone);
+  color: #08201c;
+  box-shadow: 0 0.25cqw 0 rgba(0, 0, 0, 0.5);
+}
+.app:not(.phone) .battle .question-win.defense .q-choices .opt.on .num {
+  color: #2a0808;
+}
+/* 答えた あと：正解は 緑、まちがいは 赤、正しい 答えは 緑の 縁 */
+.app:not(.phone) .battle .q-choices .opt.yes {
+  position: relative;
+  padding-right: 4.4cqw;
+  background: var(--brand);
+  box-shadow:
+    inset 0 0 0 0.2cqw #6fcf97,
+    0 0.35cqw 0 #0b4f4e;
+}
+.app:not(.phone) .battle .q-choices .opt.yes::after {
+  content: '✓';
+  position: absolute;
+  right: 1.2cqw;
+  top: 50%;
+  width: 2.4cqw;
+  height: 2.4cqw;
+  margin: -1.2cqw 0 0;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--brand);
+  font-size: 1.5cqw;
+  line-height: 2.4cqw;
+  text-align: center;
+}
+.app:not(.phone) .battle .q-choices .opt.yes .num {
+  background: #fff;
+  color: var(--brand);
+}
+.app:not(.phone) .battle .q-choices .opt.no {
+  background: #4a1c1c;
+  box-shadow: inset 0 0 0 0.2cqw #ff8080;
+  color: #ffd0d0;
+}
+.app:not(.phone) .battle .q-choices .opt.reveal {
+  background: rgba(111, 207, 151, 0.12);
+  box-shadow: inset 0 0 0 0.2cqw #6fcf97;
+  color: #c8ffd9;
+}
+
+/* ---- PC の コマンド：アイコン付きの 縦の カード（選んで いる 行が 光る・キーの 案内つき） ---- */
+.app:not(.phone) .battle-cmds .cmd-win,
+.app:not(.phone) .battle-cmds .item-win {
+  border: none;
+  outline: none;
+  border-radius: 2cqw;
+  padding: 1.2cqw;
+  background: linear-gradient(rgba(20, 27, 46, 0.92), rgba(9, 12, 22, 0.96));
+  box-shadow:
+    0 0 0 0.15cqw rgba(255, 255, 255, 0.16),
+    0 1.2cqw 3cqw rgba(0, 0, 0, 0.55);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  animation: bpIn 0.24s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+}
+.app:not(.phone) .battle-cmds .cmd-win {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6cqw;
+  width: 28%;
+  font-size: 2.6cqw;
+}
+.app:not(.phone) .battle-cmds .opt {
+  display: flex;
+  align-items: center;
+  gap: 1.2cqw;
+  padding: 0.9cqw 1.4cqw;
+  border-radius: 1.2cqw;
+  color: #e9eef7;
+  transition:
+    background 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.12s ease;
+}
+.app:not(.phone) .battle-cmds .opt.on::before {
+  content: none;
+}
+.app:not(.phone) .battle-cmds .opt:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+.app:not(.phone) .battle-cmds .opt.on {
+  background: linear-gradient(90deg, rgba(18, 128, 127, 0.75), rgba(18, 128, 127, 0.35));
+  box-shadow:
+    inset 0 0 0 0.18cqw #3fd6b8,
+    0 0 1.6cqw rgba(63, 214, 184, 0.3);
+  color: #fff;
+}
+.app:not(.phone) .battle-cmds .cmd-win .opt.on::after {
+  content: 'Enter';
+  margin-left: auto;
+  padding: 0.15em 0.55em;
+  border-radius: 0.5cqw;
+  background: rgba(0, 0, 0, 0.35);
+  box-shadow: inset 0 0 0 0.12cqw rgba(255, 255, 255, 0.3);
+  color: #c9f5ea;
+  font-size: 0.5em;
+  letter-spacing: 0.04em;
+}
+.app:not(.phone) .battle-cmds .opt:active {
+  transform: scale(0.98);
+}
+.app:not(.phone) .battle-cmds.items .cmd-win .opt {
+  opacity: 0.55;
+}
+.app:not(.phone) .battle-cmds.items .cmd-win .opt.cmd-items {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 0.15cqw rgba(255, 255, 255, 0.25);
+}
+.app:not(.phone) .battle-cmds .cmd-ico {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 4cqw;
+  height: 4cqw;
+  border-radius: 1cqw;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 0.82em;
+  line-height: 1;
+}
+.app:not(.phone) .battle-cmds .opt.on .cmd-ico {
+  background: rgba(255, 255, 255, 0.18);
+}
+.app:not(.phone) .battle-cmds .cmd-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.4cqw;
+  height: 2.4cqw;
+  padding: 0 0.6cqw;
+  border-radius: 99px;
+  background: #ffd76a;
+  color: #2a2000;
+  font-size: 0.55em;
+  font-weight: bold;
+}
+/* どうぐ：説明つきの 行 */
+.app:not(.phone) .battle-cmds .item-win {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5cqw;
+  left: 33%;
+  font-size: 2.3cqw;
+}
+.app:not(.phone) .battle-cmds .item-head {
+  display: block;
+  padding: 0.2cqw 1.4cqw 0.4cqw;
+  color: #ffd76a;
+  font-size: 0.75em;
+}
+.app:not(.phone) .battle-cmds .item-empty {
+  display: block;
+  padding: 0.8cqw 1.4cqw;
+  color: #b8bfcc;
+}
+.app:not(.phone) .battle-cmds .item-ico {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 4cqw;
+  height: 4cqw;
+  border-radius: 1cqw;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 1.1em;
+}
+.app:not(.phone) .battle-cmds .item-main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+.app:not(.phone) .battle-cmds .item-name {
+  display: block;
+}
+.app:not(.phone) .battle-cmds .item-desc {
+  display: block;
+  color: #b8bfcc;
+  font-size: 0.62em;
+  line-height: 1.4;
+  white-space: normal;
+}
+.app:not(.phone) .battle-cmds .item-count {
+  flex: none;
+  color: #ffd76a;
+}
+.app:not(.phone) .battle-cmds .item-back {
+  justify-content: center;
+  color: #c9cfdb;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .battle .question-win,
+  .app:not(.phone) .battle-cmds .cmd-win,
+  .app:not(.phone) .battle-cmds .item-win {
+    animation: none;
+  }
+  .app:not(.phone) .battle .q-choices .opt,
+  .app:not(.phone) .battle-cmds .opt {
+    transition: none;
+  }
+}
