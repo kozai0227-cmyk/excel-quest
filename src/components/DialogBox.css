@@ -1,0 +1,398 @@
+/* ================= 会話ウインドウ（フィールド）：戦闘の メッセージ窓・状態カードと おそろいの 半透明カード ================= */
+.win.dlg {
+  border: none;
+  outline: none;
+  min-height: 25%;
+  padding: 2.4cqw 3cqw 2.4cqw 2.4cqw;
+  border-radius: 2.2cqw;
+  background: linear-gradient(rgba(22, 30, 50, 0.9), rgba(9, 12, 22, 0.95));
+  box-shadow:
+    0 0 0 0.15cqw rgba(255, 255, 255, 0.16),
+    inset 0 0.15cqw 0 rgba(255, 255, 255, 0.07),
+    0 1.4cqw 3.6cqw rgba(0, 0, 0, 0.5);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  color: #f4f6fb;
+  line-height: 1.65;
+  transform-origin: 50% 100%;
+  animation: dlgIn 0.26s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+  transition: transform 0.08s ease;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* 押すと ほんの少し 沈む */
+.win.dlg:not(.choosing):active {
+  transform: scale(0.992);
+}
+.win.dlg.has-portrait {
+  display: flex;
+  align-items: flex-start;
+  gap: 2.2cqw;
+}
+.win.dlg.named {
+  padding-top: 3cqw;
+}
+
+/* 顔：角の 丸い 額。ふちは 白い 太線を やめ、うすい 光の 輪に */
+.dlg .dlg-face {
+  width: 11.5cqw;
+  height: 11.5cqw;
+  border: none;
+  border-radius: 1.8cqw;
+  background:
+    radial-gradient(circle at 50% 30%, rgba(255, 255, 255, 0.18), transparent 60%),
+    linear-gradient(#4c5f8c, #1d2540);
+  box-shadow:
+    inset 0 0 0 0.2cqw rgba(255, 255, 255, 0.28),
+    0 0.6cqw 1.4cqw rgba(0, 0, 0, 0.35);
+  animation: dlgFace 0.32s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.dlg .dlg-face canvas {
+  width: 88%;
+}
+
+/* 名札：上の 縁に のる 金色の 札 */
+.dlg .speaker {
+  position: absolute;
+  top: 0;
+  left: 2.2cqw;
+  translate: 0 -55%;
+  margin: 0;
+  padding: 0.35cqw 1.8cqw;
+  max-width: calc(100% - 4.4cqw);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-radius: 999px;
+  background: linear-gradient(#ffe68a, #f2bf3a);
+  color: #3a2600;
+  font-size: 2.2cqw;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.45;
+  box-shadow:
+    0 0.35cqw 0 #a8761c,
+    0 0.7cqw 1.4cqw rgba(0, 0, 0, 0.4);
+  animation: dlgTag 0.28s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.dlg .dlg-text {
+  margin: 0;
+  padding-right: 4.6cqw;
+  letter-spacing: 0.02em;
+  animation: dlgText 0.16s ease-out;
+}
+/* まだ 送っていない 文字：場所だけ とっておき、行が がたつかない ように */
+.dlg-rest {
+  visibility: hidden;
+}
+/* 関数名・数式・セル番地の 札 */
+.dlg-term {
+  padding: 0 0.12em;
+  border-radius: 0.25em;
+  background: rgba(255, 224, 112, 0.14);
+  color: #ffe070;
+  font-weight: 700;
+}
+
+/* 右下：ページの 点と 弾む ▼ */
+.dlg-foot {
+  position: absolute;
+  right: 2.2cqw;
+  bottom: 1.8cqw;
+  display: flex;
+  align-items: center;
+  gap: 1.2cqw;
+}
+.dlg-dots {
+  display: flex;
+  align-items: center;
+  gap: 0.6cqw;
+}
+.dlg-dots i {
+  width: 0.9cqw;
+  height: 0.9cqw;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.2);
+  transition:
+    width 0.2s ease,
+    background 0.2s ease;
+}
+.dlg-dots i.done {
+  background: rgba(255, 255, 255, 0.5);
+}
+.dlg-dots i.now {
+  width: 2.2cqw;
+  background: #ffe070;
+}
+.dlg-next {
+  display: grid;
+  place-items: center;
+  width: 3.8cqw;
+  height: 3.8cqw;
+  border-radius: 50%;
+  background: #ffe070;
+  color: #1a1a1a;
+  font-size: 1.6cqw;
+  line-height: 1;
+  box-shadow: 0 0.35cqw 0 #a8861c;
+  animation: dlgNext 0.9s ease-in-out infinite;
+  transition: opacity 0.15s ease;
+}
+.dlg-next.wait {
+  opacity: 0.25;
+  animation: none;
+}
+
+/* 選択肢：ウインドウの 右上に、指で 押しやすい 立体ボタンを 縦に 並べる */
+.dlg .dlg-choices {
+  position: absolute;
+  right: 0;
+  left: auto;
+  bottom: calc(100% + 1.8cqw);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1.1cqw;
+  min-width: 28%;
+  max-width: 70%;
+  z-index: 21;
+  cursor: default;
+}
+.dlg.named .dlg-choices {
+  bottom: calc(100% + 3.4cqw);
+}
+.dlg-choices .opt {
+  position: relative;
+  display: block;
+  min-height: 5.6cqw;
+  padding: 1cqw 2.8cqw;
+  border: none;
+  border-radius: 1.6cqw;
+  background: linear-gradient(rgba(44, 56, 88, 0.96), rgba(24, 31, 54, 0.97));
+  color: #fff;
+  font-family: inherit;
+  font-size: 2.7cqw;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow:
+    inset 0 0 0 0.15cqw rgba(255, 255, 255, 0.22),
+    0 0.6cqw 0 #0b0f1a,
+    0 1cqw 2cqw rgba(0, 0, 0, 0.4);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  animation: dlgOpt 0.28s cubic-bezier(0.25, 1.4, 0.5, 1) both;
+  transition:
+    transform 0.08s ease,
+    box-shadow 0.08s ease,
+    background 0.12s ease;
+}
+/* いちばん上（「はい」「たすける」など）は 色つきで 目立たせる */
+.dlg-choices .opt.first {
+  background: linear-gradient(#22b5b2, var(--brand));
+  box-shadow:
+    inset 0 0 0 0.15cqw rgba(255, 255, 255, 0.28),
+    0 0.6cqw 0 #064240,
+    0 1cqw 2cqw rgba(0, 0, 0, 0.4);
+}
+.dlg-choices .opt::before {
+  content: none;
+}
+.dlg-choices .opt:active,
+.dlg-choices .opt.picked {
+  transform: translateY(0.5cqw);
+  box-shadow:
+    inset 0 0 0 0.15cqw rgba(255, 255, 255, 0.22),
+    0 0.1cqw 0 #0b0f1a;
+}
+.dlg-choices .opt.picked {
+  background: #fff;
+  color: #10233a;
+  animation: eqPop 0.22s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+/* キーボード・十字ボタンで 選ぶ ときだけ 光る 枠 */
+.dlg-choices.ring .opt.on:not(.picked) {
+  outline: 0.5cqw solid #ffe070;
+  outline-offset: 0.3cqw;
+}
+.dlg-choices.ring .opt.on:not(.picked)::before {
+  content: '▶';
+  position: absolute;
+  left: 1cqw;
+  top: 50%;
+  translate: 0 -50%;
+  color: #ffe070;
+  font-size: 0.8em;
+  animation: blink 0.8s steps(1) infinite;
+}
+@media (hover: hover) {
+  .dlg-choices .opt:hover:not(.picked) {
+    filter: brightness(1.15);
+  }
+}
+
+/* ---------------- スマホ ---------------- */
+.phone .screen .win.dlg {
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  min-height: 128px;
+  padding: 14px 16px 14px 14px;
+  border-radius: 18px;
+  font-size: 16px;
+  line-height: 1.65;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 8px 22px rgba(0, 0, 0, 0.5);
+}
+.phone .screen .win.dlg.named {
+  padding-top: 20px;
+}
+.phone .win.dlg.has-portrait {
+  gap: 12px;
+}
+.phone .dlg .dlg-face {
+  width: 60px;
+  height: 60px;
+  border-radius: 14px;
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.28),
+    0 3px 8px rgba(0, 0, 0, 0.35);
+}
+.phone .dlg .speaker {
+  left: 14px;
+  max-width: calc(100% - 28px);
+  padding: 3px 13px;
+  font-size: 13px;
+  box-shadow:
+    0 2px 0 #a8761c,
+    0 4px 8px rgba(0, 0, 0, 0.4);
+}
+.phone .dlg .dlg-text {
+  padding-right: 28px;
+}
+.phone .dlg-foot {
+  right: 12px;
+  bottom: 12px;
+  gap: 8px;
+}
+.phone .dlg-dots {
+  gap: 4px;
+}
+.phone .dlg-dots i {
+  width: 6px;
+  height: 6px;
+}
+.phone .dlg-dots i.now {
+  width: 16px;
+}
+.phone .dlg-next {
+  width: 26px;
+  height: 26px;
+  font-size: 11px;
+  box-shadow: 0 2px 0 #a8861c;
+}
+.phone .screen .dlg .dlg-choices {
+  right: 0;
+  bottom: calc(100% + 12px);
+  min-width: 52%;
+  max-width: 100%;
+  gap: 10px;
+  font-size: 16px;
+}
+.phone .screen .dlg.named .dlg-choices {
+  bottom: calc(100% + 22px);
+}
+.phone .dlg-choices .opt {
+  min-height: 52px;
+  padding: 12px 22px;
+  border-radius: 14px;
+  font-size: 17px;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.22),
+    0 4px 0 #0b0f1a,
+    0 6px 14px rgba(0, 0, 0, 0.4);
+}
+.phone .dlg-choices .opt.first {
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.28),
+    0 4px 0 #064240,
+    0 6px 14px rgba(0, 0, 0, 0.4);
+}
+.phone .dlg-choices .opt:active,
+.phone .dlg-choices .opt.picked {
+  transform: translateY(3px);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.22),
+    0 1px 0 #0b0f1a;
+}
+.phone .dlg-choices.ring .opt.on:not(.picked) {
+  outline-width: 3px;
+  outline-offset: 2px;
+}
+.phone .dlg-choices.ring .opt.on:not(.picked)::before {
+  left: 8px;
+}
+
+@keyframes dlgIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+}
+@keyframes dlgTag {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.9);
+  }
+}
+@keyframes dlgFace {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+@keyframes dlgText {
+  from {
+    opacity: 0.4;
+  }
+}
+@keyframes dlgNext {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(0.18em);
+  }
+}
+@keyframes dlgOpt {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.94);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .win.dlg,
+  .dlg .speaker,
+  .dlg .dlg-face,
+  .dlg .dlg-text,
+  .dlg-next,
+  .dlg-choices .opt,
+  .dlg-choices .opt.picked {
+    animation: none;
+  }
+  .win.dlg,
+  .dlg-choices .opt,
+  .dlg-dots i {
+    transition: none;
+  }
+}
