@@ -17,6 +17,7 @@ import {
   type Value,
 } from '../game/formula'
 import { useFitWidths } from './useFitWidths'
+import { stretchWidths, useBoxSize } from './useStretch'
 
 const ROW_H = 26
 const HEAD_W = 40
@@ -78,7 +79,7 @@ export function MiniExcel({ initial, initialHistory, colWidths, onChange, spot }
   const values = useMemo(() => evaluate(grid), [grid])
   // 列の 幅：文字が 切れない ところまで 広げる（右の 空きマスに はみ出して 見える 文字は 数えない）
   const sheetRef = useRef<HTMLDivElement>(null)
-  const widths = useFitWidths(
+  const fitWidths = useFitWidths(
     Array.from({ length: cols }, (_, c) => colWidths?.[c] ?? DEFAULT_W),
     grid.map((row, r) =>
       row.map((cell, c) => {
@@ -92,6 +93,10 @@ export function MiniExcel({ initial, initialHistory, colWidths, onChange, spot }
     14,
     260,
   )
+  // 横幅いっぱいまで 列を 広げる（細い 表の 右に 白い 空きが 残らない ように）
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const scrollBox = useBoxSize(scrollRef)
+  const widths = scrollBox.w ? stretchWidths(fitWidths, scrollBox.w - HEAD_W - 1, 2.2) : fitWidths
   const lefts = widths.reduce<number[]>((acc, _w, i) => [...acc, i === 0 ? HEAD_W : acc[i - 1] + widths[i - 1]], [])
   const R = norm(sel)
   const multi = R.r1 !== R.r2 || R.c1 !== R.c2
@@ -595,7 +600,7 @@ export function MiniExcel({ initial, initialHistory, colWidths, onChange, spot }
           {formulaView}
         </div>
       </div>
-      <div className="xl-scroll">
+      <div className="xl-scroll" ref={scrollRef}>
         <div
           ref={sheetRef}
           className="xl-sheet"

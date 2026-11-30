@@ -7,6 +7,7 @@ import { guideChips, pickRef, rangeCells, stepCells, toggleLastRef, tryFormula, 
 import { FormulaPad } from './FormulaPad'
 import { useCellPick } from './useCellPick'
 import { useFitWidths } from './useFitWidths'
+import { stretchWidths, useBoxSize } from './useStretch'
 import { jingle, sfx } from '../game/sound'
 import { QuestClear } from './QuestClear'
 
@@ -17,6 +18,10 @@ interface Props {
   exp?: number
   onClose(): void
 }
+
+/** 表の 行番号の 列の 幅・見出し行の 高さ（px） */
+const ROWHEAD_W = 30
+const HEAD_H = 24
 
 const shuffle = <T,>(a: T[]) => [...a].sort(() => Math.random() - 0.5)
 
@@ -366,15 +371,26 @@ function Sheet({ grid, values, colWidths, focus, fillArea, wrong, changed, inspe
   const scroller = useRef<HTMLDivElement>(null)
   const { selecting, handlers, ref } = useCellPick(onPick, scroller)
   const cols = grid[0].length
+  // 画面の 広さに 合わせる：列は 横幅いっぱいまで、行は 指で 押しやすい 高さまで 広げ、
+  // 下と 右の 余りは 薄い 空きマスで うめる（表計算アプリの ように シートが 画面の 端まで 続いて 見える）
+  const box = useBoxSize(scroller)
+  const rows = grid.length
+  const rowH = box.h ? Math.max(28, Math.min(40, Math.floor((box.h - HEAD_H) / rows) - 1)) : 26
+  const roomy = rowH >= 34
   // 列の 幅：依頼で 決めた 幅（少し 詰める）を もとに、文字が 切れない ところまで 広げる
-  const widths = useFitWidths(
+  const fitWidths = useFitWidths(
     Array.from({ length: cols }, (_, c) => Math.round((colWidths?.[c] ?? 80) * 0.9)),
     grid.map((row, r) => row.map((cell, c) => ({ text: formatValue(values[r]?.[c] ?? null), bold: cell.bold }))),
     scroller,
     'td',
-    12,
+    roomy ? 16 : 12,
     220,
+    roomy,
   )
+  const widths = box.w ? stretchWidths(fitWidths, box.w - ROWHEAD_W - 1, 1.8) : fitWidths
+  const restW = box.w ? box.w - ROWHEAD_W - 1 - widths.reduce((a, b) => a + b, 0) : 0
+  const spareRows = box.h ? Math.max(0, Math.floor((box.h - HEAD_H - rows * (rowH + 1) - 2) / (rowH + 1))) : 0
+  const spareCol = restW >= 24
   const flash = new Set(changed.cells)
 
   // 目立たせる セルが 見えるように スクロール
@@ -399,12 +415,18 @@ function Sheet({ grid, values, colWidths, focus, fillArea, wrong, changed, inspe
         <span className="gs-raw">{bar}</span>
       </div>
       <div className="gs-scroll" ref={scroller}>
-        <table ref={ref} className={`gs-table ${onPick ? 'picking' : ''}`} style={{ width: 30 + widths.reduce((a, b) => a + b, 0) }} {...handlers}>
+        <table
+          ref={ref}
+          className={`gs-table ${onPick ? 'picking' : ''} ${roomy ? 'roomy' : ''}`}
+          style={{ width: ROWHEAD_W + widths.reduce((a, b) => a + b, 0) + (spareCol ? restW : 0), '--gs-row': `${rowH}px` } as CSSProperties}
+          {...handlers}
+        >
           <colgroup>
-            <col style={{ width: 30 }} />
+            <col style={{ width: ROWHEAD_W }} />
             {widths.map((w, c) => (
               <col key={c} style={{ width: w }} />
             ))}
+            {spareCol && <col style={{ width: restW }} />}
           </colgroup>
           <thead>
             <tr>
@@ -412,6 +434,7 @@ function Sheet({ grid, values, colWidths, focus, fillArea, wrong, changed, inspe
               {widths.map((_, c) => (
                 <th key={c}>{colName(c)}</th>
               ))}
+              {spareCol && <th className="gs-spare">{colName(cols)}</th>}
             </tr>
           </thead>
           <tbody>
@@ -436,6 +459,16 @@ function Sheet({ grid, values, colWidths, focus, fillArea, wrong, changed, inspe
                     </td>
                   )
                 })}
+                {spareCol && <td className="gs-spare" aria-hidden="true" />}
+              </tr>
+            ))}
+            {Array.from({ length: spareRows }, (_, k) => (
+              <tr key={`spare-${k}`} className="gs-spare" aria-hidden="true">
+                <th>{rows + k + 1}</th>
+                {widths.map((_, c) => (
+                  <td key={c} />
+                ))}
+                {spareCol && <td />}
               </tr>
             ))}
           </tbody>

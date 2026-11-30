@@ -9161,3 +9161,29 @@ html:lang(en) .fpad-label {
 .minimap.closed {
   padding: 4px 8px;
 }
+
+/* ================= スマホの 依頼：表を 画面いっぱいに（行の 高さは --gs-row、余りは 薄い 空きマス） ================= */
+.gs-scroll {
+  background: #fff;
+}
+.gs-table td {
+  height: var(--gs-row, 26px);
+}
+.gs-table.roomy {
+  font-size: 15px;
+}
+.gs-table.roomy td {
+  padding: 0 7px;
+}
+.gs-table.roomy th {
+  font-size: 12px;
+}
+.gs-table tr.gs-spare th,
+.gs-table thead th.gs-spare {
+  color: #b4b4b4;
+}
+.gs-table tr.gs-spare td,
+.gs-table td.gs-spare {
+  border-color: #efefef;
+  pointer-events: none;
+}
