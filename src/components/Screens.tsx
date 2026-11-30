@@ -14,6 +14,8 @@ import { CHAPTERS as CHAPTER_DEFS, chapterOpen, chapterProgress, chapterShort, c
 import { reduceMotion, useCountUp } from './QuestClear'
 import { mapName } from '../data/maps'
 import type { GameState } from '../game/types'
+import { getStreak } from '../game/streak'
+import { getWeak } from '../game/weak'
 
 type TitleOpt = 'continue' | 'new' | 'study'
 const TITLE_LABEL: Record<TitleOpt, () => string> = {
@@ -43,6 +45,9 @@ export function Title({ save, onNew, onContinue, onStudy }: { save: GameState | 
   const soundOn = useSoundOn()
   const logoRef = useRef<HTMLDivElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)
+  /** ふくしゅうの 連続日数と 苦手の 数（ふくしゅう ボタンに 出す） */
+  const [streak] = useState(() => getStreak())
+  const [weakN] = useState(() => getWeak().length)
   const pick = (i: number) => {
     // スマホは ここで 全画面に する（ボタンを 押したときにしか 切り替えられないため）
     enterFullscreen()
@@ -149,14 +154,64 @@ export function Title({ save, onNew, onContinue, onStudy }: { save: GameState | 
                 </span>
               )}
               {o === 'new' && !hasSave && <span className="tm-hint">{tr('表計算の 冒険を 始めよう', 'Begin your spreadsheet adventure')}</span>}
+              {o === 'study' && (
+                <>
+                  <span
+                    className={`tm-streak ${streak.today ? 'done' : streak.count ? 'live' : 'none'}`}
+                    aria-label={tr(`ふくしゅう ${streak.count}日 連続`, `${streak.count}-day review streak`)}
+                  >
+                    <span className="tm-flame" aria-hidden="true">
+                      🔥
+                    </span>
+                    <b>{streak.count}</b>
+                  </span>
+                  <span className="tm-study">
+                    <span className={`tm-today ${streak.today ? 'done' : streak.count ? 'live' : 'none'}`}>
+                      {streak.today
+                        ? tr('✓ 今日の ふくしゅう 完了', '✓ Done for today')
+                        : streak.count
+                          ? tr(`今日 1コースで ${streak.count + 1}日 連続に！`, `1 course today → ${streak.count + 1}-day streak!`)
+                          : tr('1日 1コースで 連続記録を つくろう', 'Do 1 course a day to build a streak')}
+                    </span>
+                    {weakN > 0 && <span className="tm-weak">{tr(`🎯 苦手 ${weakN}問`, `🎯 ${weakN} weak`)}</span>}
+                  </span>
+                </>
+              )}
             </button>
           ))}
         </div>
-        <div className="title-help">
+        <div className={`title-help ${isTouchDevice ? 'touch' : 'keys'}`} aria-label={tr('操作の 案内', 'Controls')}>
           {isTouchDevice ? (
-            tr('タップで 移動・話しかける　右下の ボタンで メニュー', 'Tap to move and talk　Menu button at the bottom right')
+            <>
+              <span className="th-item">
+                <span className="th-ico" aria-hidden="true">
+                  👆
+                </span>
+                {tr('タップで 移動・会話', 'Tap to move & talk')}
+              </span>
+              <span className="th-item">
+                <span className="th-ico" aria-hidden="true">
+                  ☰
+                </span>
+                {tr('右下で メニュー', 'Menu at bottom right')}
+              </span>
+            </>
           ) : (
-            tr('矢印キー / WASD：移動　Shift：走る　Enter / Z：決定　Esc / X：メニュー', 'Arrows / WASD: Move　Shift: Run　Enter / Z: OK　Esc / X: Menu')
+            (
+              [
+                [['↑↓←→', 'WASD'], tr('移動', 'Move')],
+                [['Shift'], tr('走る', 'Run')],
+                [['Enter', 'Z'], tr('決定', 'OK')],
+                [['Esc', 'X'], tr('メニュー', 'Menu')],
+              ] as const
+            ).map(([keys, label]) => (
+              <span className="th-item" key={label}>
+                {keys.map((k) => (
+                  <kbd key={k}>{k}</kbd>
+                ))}
+                {label}
+              </span>
+            ))
           )}
         </div>
         {phone && isIosBrowser() && (
