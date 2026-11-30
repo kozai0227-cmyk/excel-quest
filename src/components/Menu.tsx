@@ -563,7 +563,7 @@ function MenuStatus({ gs }: { gs: GameState }) {
             🔥
           </span>
           <span>
-            {streak.count ? tr(`ふくしゅう ${streak.count}日 連続`, `${streak.count}-day review streak`) : tr('ふくしゅうで 連続記録', 'Start a review streak')}
+            {streak.count ? tr(`${streak.count}日 連続`, `${streak.count}-day streak`) : tr('今日 遊んで 連続記録', 'Play today to start a streak')}
           </span>
         </span>
       </div>

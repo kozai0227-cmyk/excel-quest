@@ -48,6 +48,9 @@ export function Title({ save, onNew, onContinue, onStudy }: { save: GameState | 
   /** ふくしゅうの 連続日数と 苦手の 数（ふくしゅう ボタンに 出す） */
   const [streak] = useState(() => getStreak())
   const [weakN] = useState(() => getWeak().length)
+  const todayMsg = streak.today
+    ? tr('✓ 今日の 連続記録 のびた！', "✓ Today's streak is in!")
+    : tr(`今日 遊べば ${streak.count + 1}日 連続に！`, `Play today for a ${streak.count + 1}-day streak!`)
   const pick = (i: number) => {
     // スマホは ここで 全画面に する（ボタンを 押したときにしか 切り替えられないため）
     enterFullscreen()
@@ -143,6 +146,7 @@ export function Title({ save, onNew, onContinue, onStudy }: { save: GameState | 
                     <span className="tm-lv">Lv {save.level}</span>
                     <span className="tm-name">{save.name}</span>
                     <span className="tm-place">{sum.place}</span>
+                    {streak.count > 0 && <span className={`tm-today tm-today-row ${streak.today ? 'done' : 'live'}`}>{todayMsg}</span>}
                   </span>
                   <span className="tm-prog">
                     <span className="tm-ch">{sum.chapter}</span>
@@ -154,28 +158,29 @@ export function Title({ save, onNew, onContinue, onStudy }: { save: GameState | 
                 </span>
               )}
               {o === 'new' && !hasSave && <span className="tm-hint">{tr('表計算の 冒険を 始めよう', 'Begin your spreadsheet adventure')}</span>}
+              {i === 0 && streak.count > 0 && (
+                <span
+                  className={`tm-streak ${streak.today ? 'done' : 'live'}`}
+                  aria-label={tr(`${streak.count}日 連続で 遊んでいる`, `${streak.count}-day streak`)}
+                >
+                  <span className="tm-flame" aria-hidden="true">
+                    🔥
+                  </span>
+                  <b>{streak.count}</b>
+                  {tr('日', streak.count === 1 ? ' day' : ' days')}
+                </span>
+              )}
+              {o === 'continue' && streak.count > 0 && (
+                <span className={`tm-today tm-today-own ${streak.today ? 'done' : 'live'}`}>{todayMsg}</span>
+              )}
               {o === 'study' && (
-                <>
-                  <span
-                    className={`tm-streak ${streak.today ? 'done' : streak.count ? 'live' : 'none'}`}
-                    aria-label={tr(`ふくしゅう ${streak.count}日 連続`, `${streak.count}-day review streak`)}
-                  >
-                    <span className="tm-flame" aria-hidden="true">
-                      🔥
-                    </span>
-                    <b>{streak.count}</b>
-                  </span>
-                  <span className="tm-study">
-                    <span className={`tm-today ${streak.today ? 'done' : streak.count ? 'live' : 'none'}`}>
-                      {streak.today
-                        ? tr('✓ 今日の ふくしゅう 完了', '✓ Done for today')
-                        : streak.count
-                          ? tr(`今日 1コースで ${streak.count + 1}日 連続に！`, `1 course today → ${streak.count + 1}-day streak!`)
-                          : tr('1日 1コースで 連続記録を つくろう', 'Do 1 course a day to build a streak')}
-                    </span>
-                    {weakN > 0 && <span className="tm-weak">{tr(`🎯 苦手 ${weakN}問`, `🎯 ${weakN} weak`)}</span>}
-                  </span>
-                </>
+                <span className="tm-study">
+                  {weakN > 0 ? (
+                    <span className="tm-weak">{tr(`🎯 苦手 ${weakN}問`, `🎯 ${weakN} weak`)}</span>
+                  ) : (
+                    <span className="tm-today">{tr('章ごとに 5問で ふりかえり', '5-question recaps by chapter')}</span>
+                  )}
+                </span>
               )}
             </button>
           ))}

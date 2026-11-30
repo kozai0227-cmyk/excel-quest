@@ -103,7 +103,7 @@ export function TitleConfirm({
         </div>
         <p className="tcf-keep">
           <span aria-hidden>✓</span>
-          {tr('ふくしゅうの書の 連続日数と 苦手は そのまま 残ります', 'Your Book of Review streak and weak spots are kept')}
+          {tr('連続日数と ふくしゅうの書の 苦手は そのまま 残ります', 'Your day streak and review weak spots are kept')}
         </p>
         <div className="tcf-actions">
           <button
