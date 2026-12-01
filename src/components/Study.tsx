@@ -700,7 +700,7 @@ function ResultView({
             <b>{tr(`${streak.count}日 連続！`, `${streak.count}-day streak!`)}</b>
             <span>
               {streak.count === 1
-                ? tr('連続記録 スタート。あしたも 1コースで のびる！', 'Streak started. One course tomorrow keeps it going!')
+                ? tr('連続記録 スタート。あしたも 冒険か ふくしゅうで のびる！', 'Streak started. Play or review tomorrow to keep it going!')
                 : streak.count >= streak.best
                   ? tr('自己ベスト 更新中！ あしたも 待ってるぞ。', "That's your best yet! See you tomorrow.")
                   : tr(`自己ベストは ${streak.best}日。あしたも 続けよう！`, `Your best is ${streak.best} days. Keep it up tomorrow!`)}
@@ -742,10 +742,10 @@ function StreakCard({ info }: { info: StreakInfo }) {
   const wd = WEEKDAYS()
   const { count, today, best } = info
   const msg = today
-    ? tr('今日の ふくしゅうは 完了！ また あした。', "Today's review is done! See you tomorrow.")
+    ? tr('今日の 連続記録は のびた！ また あした。', "Today's streak is in! See you tomorrow.")
     : count > 0
-      ? tr(`今日 1コース 終えると ${count + 1}日 連続に！`, `Finish 1 course today to reach ${count + 1} days!`)
-      : tr('1日 1コースで 連続記録を のばそう', 'Do 1 course a day to build a streak')
+      ? tr(`今日 冒険か 1コースで ${count + 1}日 連続に！`, `Play or do 1 course today to reach ${count + 1} days!`)
+      : tr('冒険か ふくしゅうを 1日 1回で 連続記録が のびる', 'Play or review once a day to build a streak')
   return (
     <section className={`streak-card ${today ? 'done' : count > 0 ? 'risk' : 'zero'}`} aria-label={tr(`連続 ${count}日`, `${count}-day streak`)}>
       <div className="streak-main">

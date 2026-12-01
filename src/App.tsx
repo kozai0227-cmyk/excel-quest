@@ -39,6 +39,7 @@ import { bgm, sfx, useBgm } from './game/sound'
 import type { SongName } from './data/music'
 import { isNative } from './game/native'
 import { EncounterWipe, type EncounterKind } from './components/SceneFx'
+import { recordPlay } from './game/streak'
 import { askReviewAfter, isUnlocked, openUnlock, useUnlockScreen, useUnlocked } from './game/store'
 
 type Scene = 'title' | 'name' | 'prologue' | 'field' | 'quest' | 'battle' | 'epilogue' | 'ending' | 'study'
@@ -1002,6 +1003,7 @@ export default function App() {
   // ---------------------------------------------------------------- クエスト・戦闘の結果
   const onQuestClear = () => {
     const q = QUESTS[questId!]
+    recordPlay()
     if (q.kind === 'puzzle') {
       const { gs: g1, msgs: lv } = gainExp(gsRef.current, q.reward.exp)
       setGs(() => ({ ...g1, solved: [...g1.solved, q.id] }))
@@ -1075,6 +1077,7 @@ export default function App() {
 
   const onWin = (r?: { stars: number; retry?: boolean }) => {
     const req = battle!
+    recordPlay()
     const b = ENEMIES[req.id]
     // ボス戦は クリア評価の ★で 報酬が 増える（再挑戦は 半分）。★3つなら 初回だけ ボスメダル
     const st = r ? { mult: 1 + STAR_BONUS * r.stars } : undefined

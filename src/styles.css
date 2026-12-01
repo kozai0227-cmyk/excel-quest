@@ -9074,3 +9074,211 @@ kbd {
   border-color: #efefef;
   pointer-events: none;
 }
+
+/* ===== タイトル：いちばん上の ボタンに 連続日数（冒険でも ふくしゅうでも のびる）と、操作の 案内チップ ===== */
+.title-main .tm-streak {
+  position: absolute;
+  top: 1.15cqw;
+  right: 1.6cqw;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15em;
+  padding: 0.25em 0.6em 0.25em 0.45em;
+  font-size: 0.62em;
+  line-height: 1;
+  white-space: nowrap;
+  border-radius: 999px;
+  color: #6a3200;
+  background: rgba(255, 255, 255, 0.45);
+  box-shadow: inset 0 0 0 0.15cqw rgba(160, 80, 0, 0.35);
+  text-shadow: none;
+}
+.title-main .tm-streak b {
+  font-family: 'Jersey 10', 'DotGothic16', monospace;
+  font-weight: normal;
+  font-size: 1.45em;
+  letter-spacing: 0.02em;
+  margin: 0 0.05em;
+}
+.title-main .tm-streak.done {
+  color: #fff;
+  background: linear-gradient(#ff8a3c, #e8501a);
+  box-shadow:
+    inset 0 0.15cqw 0 rgba(255, 255, 255, 0.45),
+    0 0 1.4cqw rgba(255, 110, 30, 0.6);
+  text-shadow: 0 0.12cqw 0 rgba(120, 40, 0, 0.6);
+}
+.title-main .tm-streak.live .tm-flame {
+  display: inline-block;
+  animation: tm-flame 1.6s ease-in-out infinite;
+}
+@keyframes tm-flame {
+  0%,
+  100% {
+    transform: scale(1) rotate(0);
+  }
+  50% {
+    transform: scale(1.2) rotate(-6deg);
+  }
+}
+.title-main .tm-primary .tm-today {
+  align-self: flex-start;
+  margin-left: 0.2em;
+  font-size: 0.56em;
+  line-height: 1.3;
+  font-weight: bold;
+  color: #8a3a00;
+}
+.title-main .tm-primary .tm-today.done {
+  color: #1d7a3e;
+}
+/* PC は 横に 余裕が あるので セーブカードの 行の 右に 置き、ボタンを 高く しない（スマホは 下に 1行） */
+.title-main .tm-primary .tm-today-own {
+  display: none;
+}
+.title-main .tm-primary .tm-today-row {
+  flex: none;
+  margin-left: auto;
+  font-size: 0.92em;
+}
+.phone .title-main .tm-primary .tm-today-own {
+  display: block;
+}
+.phone .title-main .tm-primary .tm-today-row {
+  display: none;
+}
+.title-main .tm-study {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  padding-left: 2.9em;
+  font-size: 0.58em;
+  line-height: 1.3;
+}
+.title-main .tm-study .tm-today {
+  opacity: 0.8;
+}
+.title-main .tm-weak {
+  flex: none;
+  padding: 0.1em 0.55em;
+  border-radius: 999px;
+  color: #ffd0d0;
+  background: rgba(255, 90, 90, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(255, 120, 120, 0.4);
+  text-shadow: none;
+}
+
+/* 操作の 案内：白枠の 箱を やめ、うすい ガラスの 札に キーの 形の チップ */
+.title-main .title-help {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5em 1.3em;
+  margin-top: 1.8cqw;
+  padding: 0.55em 1.2em;
+  font-size: 1.65cqw;
+  line-height: 1.2;
+  color: #eef2fa;
+  background: rgba(6, 12, 30, 0.62);
+  border: 0;
+  border-radius: 999px;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.16),
+    0 0.6cqw 1.6cqw rgba(0, 0, 0, 0.25);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  text-shadow: none;
+  animation: th-in 0.5s 0.4s ease-out both;
+}
+.title-main .th-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  white-space: nowrap;
+}
+.title-main .title-help kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.7em;
+  padding: 0.12em 0.42em 0.18em;
+  font: inherit;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 0.82em;
+  font-weight: 600;
+  line-height: 1.2;
+  color: #fff;
+  border-radius: 0.35em;
+  background: linear-gradient(rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.1));
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.28),
+    0 0.14em 0 rgba(0, 0, 0, 0.55);
+}
+.title-main .title-help kbd + kbd {
+  margin-left: -0.05em;
+}
+.title-main .title-help kbd:last-of-type {
+  margin-right: 0.2em;
+}
+.title-main .th-ico {
+  display: inline-grid;
+  place-items: center;
+  width: 1.55em;
+  height: 1.55em;
+  font-size: 0.9em;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+}
+@keyframes th-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.8cqw);
+  }
+}
+
+/* スマホ */
+.phone .title-main .tm-streak {
+  top: 11px;
+  right: 12px;
+  font-size: 13px;
+  padding: 4px 9px 4px 7px;
+  box-shadow: inset 0 0 0 1.5px rgba(160, 80, 0, 0.35);
+}
+.phone .title-main .tm-streak.done {
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.45),
+    0 0 10px rgba(255, 110, 30, 0.6);
+}
+.phone .title-main .tm-primary .tm-today {
+  font-size: 12.5px;
+}
+.phone .title-main .tm-study {
+  font-size: 12.5px;
+}
+.phone .title-main .title-help {
+  max-width: 100%;
+  margin-top: 12px;
+  padding: 7px 14px;
+  gap: 6px 14px;
+  font-size: 12.5px;
+  white-space: normal;
+  border-radius: 999px;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.16),
+    0 4px 12px rgba(0, 0, 0, 0.25);
+}
+@keyframes th-in-phone {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.phone .title-main .title-help {
+  animation-name: th-in-phone;
+}
+@media (prefers-reduced-motion: reduce) {
+  .title-main .tm-streak.live .tm-flame,
+  .title-main .title-help {
+    animation: none;
+  }
+}
