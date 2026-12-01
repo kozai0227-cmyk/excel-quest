@@ -2361,10 +2361,10 @@ kbd {
   position: absolute;
   left: 0;
   top: 0;
-  height: 100%;
+  height: calc(100% - 1px);
+  width: max-content;
   padding: 0 5px;
   background: #fff;
-  border-bottom: 1px solid #e3e3e3;
   pointer-events: none;
   white-space: nowrap;
   overflow: hidden;
