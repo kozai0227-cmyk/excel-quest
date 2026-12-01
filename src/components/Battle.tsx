@@ -30,6 +30,7 @@ import { ComboBadge } from './ComboBadge'
 import { BattleLose, type Missed } from './BattleLose'
 import { hasBossArt } from '../game/bossArt'
 import { cue, sfx, sfxNow, useBgm } from '../game/sound'
+import { typeStep, useTextSpeed } from '../game/textSpeed'
 
 interface Props {
   bossId: string
@@ -906,12 +907,14 @@ function BattleLog(p: {
   if (state.key !== p.msgKey) setState({ key: p.msgKey, shown: 0 })
   const typing = shown < body.length
   const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+  // 設定の「メッセージの 速さ」に 合わせる（ふつう ＝ 1文字 13ミリ秒）
+  const step = typeStep(13, useTextSpeed())
   useEffect(() => {
     if (!typing) return
-    if (reduce) return setState({ key: p.msgKey, shown: body.length })
-    const t = setTimeout(() => setState((v) => ({ key: p.msgKey, shown: (v.key === p.msgKey ? v.shown : 0) + 2 })), 26)
+    if (reduce || !step.ms) return setState({ key: p.msgKey, shown: body.length })
+    const t = setTimeout(() => setState((v) => ({ key: p.msgKey, shown: (v.key === p.msgKey ? v.shown : 0) + step.chars })), step.ms)
     return () => clearTimeout(t)
-  }, [typing, shown, body.length, p.msgKey, reduce])
+  }, [typing, shown, body.length, p.msgKey, reduce, step.ms, step.chars])
   const finish = () => {
     if (!typing) return false
     setState({ key: p.msgKey, shown: body.length })

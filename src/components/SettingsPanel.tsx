@@ -1,11 +1,12 @@
-import { useRef, type PointerEvent as RPointerEvent } from 'react'
+import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react'
 import { isEn, tr } from '../game/lang'
 import { isTouchDevice } from '../game/layout'
 import { isNative } from '../game/native'
 import { VOLUME_MAX, sfx, type Volume } from '../game/sound'
+import { TEXT_SPEEDS, setTextSpeed, typeStep, useTextSpeed, type TextSpeed } from '../game/textSpeed'
 import './SettingsPanel.css'
 
-export type SetRow = 'lang' | 'lic' | 'privacy' | 'unlock'
+export type SetRow = 'speed' | 'lang' | 'lic' | 'privacy' | 'unlock'
 
 interface Props {
   volume: Volume
@@ -73,6 +74,48 @@ function VolSlider({ value, label, onChange }: { value: number; label: string; o
   )
 }
 
+const SPEED_LABEL: Record<TextSpeed, () => string> = {
+  slow: () => tr('おそい', 'Slow'),
+  normal: () => tr('ふつう', 'Normal'),
+  fast: () => tr('はやい', 'Fast'),
+  instant: () => tr('一瞬', 'Instant'),
+}
+
+/** 選んだ 速さで 見本の 文を 流す（出し終えたら 少し 待って くり返す） */
+function SpeedPreview({ speed }: { speed: TextSpeed }) {
+  const text = tr('「セルの 合計は =SUM(B2:B5) で 出せるぷる！」', '"Add up cells with =SUM(B2:B5), wob!"')
+  const [shown, setShown] = useState(0)
+  const [round, setRound] = useState(0)
+  const step = typeStep(22, speed)
+  // 速さを 変えたら 最初から
+  useEffect(() => {
+    setShown(0)
+    setRound((r) => r + 1)
+  }, [speed])
+  useEffect(() => {
+    if (shown < text.length) {
+      if (!step.ms) return setShown(text.length)
+      const t = setTimeout(() => setShown((n) => n + step.chars), step.ms)
+      return () => clearTimeout(t)
+    }
+    const t = setTimeout(() => {
+      setShown(0)
+      setRound((r) => r + 1)
+    }, 1600)
+    return () => clearTimeout(t)
+  }, [shown, round, step.ms, step.chars, text.length])
+  const done = shown >= text.length
+  return (
+    <p className="stg-preview" aria-hidden>
+      <span className="stg-preview-tx">
+        {text.slice(0, shown)}
+        <span className="stg-preview-rest">{text.slice(shown)}</span>
+      </span>
+      <i className={`stg-preview-caret ${done ? 'done' : ''}`} />
+    </p>
+  )
+}
+
 export function SettingsPanel({ volume, volRows, rows, cur, ring, unlocked, freeChapters, onPick, onVolume, onLang, onLicenses, onPrivacy, onUnlock }: Props) {
   const base = volRows.length
   const rowCls = (i: number) => `stg-row ${i === cur ? 'on' : ''}`
@@ -83,8 +126,11 @@ export function SettingsPanel({ volume, volRows, rows, cur, ring, unlocked, free
   }
   // 全章解放の 札は アプリ版だけ（購入ずみ／第◯章〜）
   const unlockNote = !isNative ? null : unlocked ? [tr('購入ずみ', 'Purchased'), 'ok'] : [tr(`第${freeChapters + 1}章〜`, `Ch. ${freeChapters + 1}+`), 'gold']
-  const other = rows.filter((r) => r !== 'lang')
+  const other = rows.filter((r) => r !== 'lang' && r !== 'speed')
   const langI = rows.indexOf('lang')
+  const speedI = rows.indexOf('speed')
+  const speed = useTextSpeed()
+  const speedAt = TEXT_SPEEDS.indexOf(speed)
 
   return (
     <div className={`stg ${ring ? 'ring' : ''}`}>
@@ -115,6 +161,40 @@ export function SettingsPanel({ volume, volRows, rows, cur, ring, unlocked, free
           {tr('左はしで 消える。', 'All the way left turns it off.')}
         </p>
       </section>
+
+      {speedI >= 0 && (
+        <section className="stg-group" style={{ animationDelay: '40ms' }}>
+          <h4 className="stg-cap">{tr('メッセージの 速さ', 'Text Speed')}</h4>
+          <div className={`stg-card ${rowCls(base + speedI)} stg-speed`} onPointerDown={() => onPick(base + speedI)}>
+            <div className="stg-segs" role="radiogroup" aria-label={tr('メッセージの 速さ', 'Text Speed')}>
+              <span className="stg-seg-pill" style={{ transform: `translateX(${speedAt * 100}%)` }} aria-hidden />
+              {TEXT_SPEEDS.map((s) => {
+                const on = s === speed
+                return (
+                  <button
+                    key={s}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    data-nosfx
+                    className={`stg-seg ${on ? 'cur' : ''}`}
+                    onClick={() => {
+                      onPick(base + speedI)
+                      if (on) return
+                      sfx('select')
+                      setTextSpeed(s)
+                    }}
+                  >
+                    {SPEED_LABEL[s]()}
+                  </button>
+                )
+              })}
+            </div>
+            <SpeedPreview speed={speed} />
+          </div>
+          <p className="stg-foot">{tr('会話・物語・戦闘の 文字が 出る 速さ。とちゅうで タップすると 全部 出る。', 'How fast text appears in talks, story and battles. Tap to show it all at once.')}</p>
+        </section>
+      )}
 
       {langI >= 0 && (
         <section className="stg-group" style={{ animationDelay: '60ms' }}>

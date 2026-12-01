@@ -4,6 +4,7 @@ import { useInputMode } from '../game/inputMode'
 import { Portrait, type PortraitSrc } from './Portrait'
 import { cue, sfx } from '../game/sound'
 import { npcName } from '../data/en'
+import { typeStep, useTextSpeed } from '../game/textSpeed'
 import './DialogBox.css'
 
 /** 動きを 減らす 設定なら 文字送りを せず すぐ 全部 出す */
@@ -48,6 +49,8 @@ export function DialogBox({ req }: { req: DialogReq }) {
   const last = page === req.pages.length - 1
   const choosing = last && !typing && !!req.choices
   const modern = req.variant === 'modern'
+  // 設定の「メッセージの 速さ」に 合わせた 文字送り
+  const step = typeStep(modern ? 28 : 22, useTextSpeed())
   // 選んだ ボタンを 一瞬 光らせてから 進む（押した 手ごたえ）。2度 押しも 防ぐ
   const [picked, setPicked] = useState<number | null>(null)
   const pickTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
@@ -74,10 +77,10 @@ export function DialogBox({ req }: { req: DialogReq }) {
 
   useEffect(() => {
     if (!typing) return
-    if (!modern && calm()) return setShown(text.length)
-    const t = setTimeout(() => setShown((n) => n + 1), modern ? 28 : 22)
+    if ((!modern && calm()) || !step.ms) return setShown(text.length)
+    const t = setTimeout(() => setShown((n) => n + step.chars), step.ms)
     return () => clearTimeout(t)
-  }, [typing, shown, modern, text.length])
+  }, [typing, shown, modern, text.length, step.ms, step.chars])
 
   const advance = () => {
     if (typing) return setShown(text.length)

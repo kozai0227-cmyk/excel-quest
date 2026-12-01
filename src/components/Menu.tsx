@@ -15,6 +15,7 @@ import { EquipPanel, slotChoices } from './EquipPanel'
 import { SkillBook } from './SkillBook'
 import { StatusPanel } from './StatusPanel'
 import { SettingsPanel, type SetRow } from './SettingsPanel'
+import { TEXT_SPEEDS, getTextSpeed, setTextSpeed, stepTextSpeed } from '../game/textSpeed'
 import { chapterTag, totalPercent } from '../data/chapters'
 import { PLAYER_SPEC, mapName } from '../data/maps'
 import { Portrait } from './Portrait'
@@ -65,7 +66,7 @@ const chunk = <T,>(a: T[], n: number) => Array.from({ length: Math.ceil(a.length
 /** タイトルへ もどる ときの 選択肢 */
 const TITLE_OPTS = () => [tr('セーブして もどる', 'Save and return'), tr('セーブせずに もどる', 'Return without saving'), tr('やめる', 'Cancel')]
 /** 設定の 音量より 下の 行（言語は 切りかえを 出すときだけ） */
-const setRows = (): SetRow[] => (langSwitchVisible() ? ['lang', 'lic', 'privacy', 'unlock'] : ['lic', 'privacy', 'unlock'])
+const setRows = (): SetRow[] => (langSwitchVisible() ? ['speed', 'lang', 'lic', 'privacy', 'unlock'] : ['speed', 'lic', 'privacy', 'unlock'])
 /** iPhone アプリでは 入力方式の 切り替えを 出さない（ボタン入力 だけ） */
 const CMDS = ALL_CMDS.filter((c) => !(isNative && c === 'にゅうりょく'))
 
@@ -243,7 +244,7 @@ export function Menu({ gs, setGs, onSave, onClose, onReview, onTravel, onTitle }
     else if (k === 'ok') sfx('select')
     else if (k === 'cancel') sfx('cancel')
     if (open === '設定') {
-      // 行：BGM・効果音・（言語）・ライセンス表記・プライバシーポリシー・全章解放
+      // 行：BGM・効果音・メッセージの速さ・（言語）・ライセンス表記・プライバシーポリシー・全章解放
       const rows = VOL_ROWS.length + setRows().length
       const row = setRows()[icur - VOL_ROWS.length]
       if (lic !== null || privacy) {
@@ -257,6 +258,8 @@ export function Menu({ gs, setGs, onSave, onClose, onReview, onTravel, onTitle }
       if (k === 'up') setIcur((c) => (c + rows - 1) % rows)
       else if (k === 'down') setIcur((c) => (c + 1) % rows)
       else if ((k === 'left' || k === 'right') && icur < VOL_ROWS.length) changeVolume(VOL_ROWS[icur][0], volume[VOL_ROWS[icur][0]] + (k === 'right' ? 1 : -1))
+      else if ((k === 'left' || k === 'right') && row === 'speed') stepTextSpeed(k === 'right' ? 1 : -1)
+      else if (k === 'ok' && row === 'speed') setTextSpeed(TEXT_SPEEDS[(TEXT_SPEEDS.indexOf(getTextSpeed()) + 1) % TEXT_SPEEDS.length])
       else if ((k === 'ok' || k === 'left' || k === 'right') && row === 'lang') switchLang()
       else if (k === 'ok' && row === 'lic') openLicenses()
       else if (k === 'ok' && row === 'privacy') setPrivacy(true)
