@@ -5,28 +5,11 @@ import { Portrait, type PortraitSrc } from './Portrait'
 import { cue, sfx } from '../game/sound'
 import { npcName } from '../data/en'
 import { typeStep, useTextSpeed } from '../game/textSpeed'
+import { withTerms } from './terms'
 import './DialogBox.css'
 
 /** 動きを 減らす 設定なら 文字送りを せず すぐ 全部 出す */
 const calm = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
-
-// 会話の 中の 関数名・数式・セル番地・エラー表示は 学ぶ 言葉なので、金色の 札に して 目立たせる
-const FUNCS = new Set(
-  'SUM AVERAGE COUNT COUNTA COUNTIF COUNTIFS SUMIF SUMIFS AVERAGEIF AVERAGEIFS MAX MIN MAXIFS MINIFS ROUND ROUNDUP ROUNDDOWN IF IFS AND OR NOT VLOOKUP XLOOKUP HLOOKUP INDEX MATCH IFERROR LEN LEFT RIGHT MID FIND TRIM SUBSTITUTE TEXT VALUE WEEKDAY MONTH DAY YEAR DATE DATEDIF EDATE EOMONTH TODAY DAYS CONCAT TEXTJOIN UNIQUE FILTER SORT TRUE FALSE'.split(' '),
-)
-const TERM = /(=?[A-Z][A-Z0-9]*(?:\.[A-Z]+)?\([^()]*\)|#(?:REF!|DIV\/0!|N\/A|NAME\?|VALUE!)|\b[A-Z]{2,}[A-Z0-9]*\b|(?<![A-Za-z0-9$])\$?[A-Z]{1,2}\$?[0-9]{1,4}(?::\$?[A-Z]{1,2}\$?[0-9]{1,4})?(?![A-Za-z0-9]))/g
-const isTerm = (w: string) => !/^[A-Z]{2,}[A-Z0-9]*$/.test(w) || FUNCS.has(w)
-function withTerms(text: string) {
-  return text.split(TERM).map((part, i) =>
-    i % 2 && isTerm(part) ? (
-      <b key={i} className="dlg-term">
-        {part}
-      </b>
-    ) : (
-      part
-    ),
-  )
-}
 
 export interface DialogReq {
   id: number

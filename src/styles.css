@@ -4325,15 +4325,34 @@ kbd {
 }
 .quiz-body {
   flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+/* 問題カード：うすい ガラスの 札に 種類の 札と 大きめの 問題文 */
+.quiz-card {
+  position: relative;
+  padding: 0.9em 1.1em 1em;
+  border-radius: 1.1em;
+  border: 1px solid rgba(140, 170, 230, 0.22);
+  background: linear-gradient(180deg, rgba(60, 90, 150, 0.22), rgba(30, 44, 78, 0.28));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 8px 24px rgba(0, 0, 0, 0.25);
+  animation: quizCardIn 0.36s cubic-bezier(0.2, 0.9, 0.3, 1) both;
 }
 .quiz-tags {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.4em;
-  margin-bottom: 0.5em;
+  margin-bottom: 0.55em;
 }
 .quiz-tags .tag {
-  font-size: 0.8em;
-  padding: 0.05em 0.6em;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  font-size: 0.78em;
+  padding: 0.1em 0.7em;
   border-radius: 1em;
   background: #2d4f86;
 }
@@ -4341,19 +4360,172 @@ kbd {
   background: #a0502c;
 }
 .quiz-tags .kind {
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.12);
+  color: #dfe6f5;
+}
+.quiz-tags .kind.formula {
+  background: rgba(40, 190, 170, 0.2);
+  color: #8ff0de;
 }
 .quiz-q {
-  font-size: 1.25em;
+  font-size: 1.32em;
   line-height: 1.6;
-  margin-bottom: 1em;
+  font-weight: 600;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* 問題文の 中の 関数名・数式・セル番地 */
+.quiz-term {
+  padding: 0 0.18em;
+  margin: 0 0.05em;
+  border-radius: 0.3em;
+  background: rgba(255, 224, 112, 0.15);
+  box-shadow: inset 0 0 0 1px rgba(255, 224, 112, 0.25);
+  color: #ffe070;
+  font-weight: 700;
+}
+/* 答える 場所：あまった 高さを 上に とって 画面の 下（親指の 届く 所）に よせる */
+.quiz-answer {
+  margin-top: auto;
+  padding-top: 1.2em;
+}
+/* 案内役の セルイムと ふきだし */
+.quiz-coach {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.6em;
+  margin: 0 0 0.8em;
+}
+.quiz-coach-face {
+  flex: none;
+  width: 3.4em;
+  height: 3.4em;
+  animation: coachIdle 2.4s ease-in-out infinite;
+  transform-origin: 50% 100%;
+}
+.quiz-coach-face canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.3));
+}
+.quiz-coach.yay .quiz-coach-face {
+  animation: coachYay 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) 2;
+}
+.quiz-coach.oops .quiz-coach-face {
+  animation: coachOops 0.5s ease;
+  filter: saturate(0.6) brightness(0.85);
+}
+.quiz-bubble {
+  position: relative;
+  margin-bottom: 0.8em;
+  padding: 0.5em 0.9em;
+  border-radius: 1em;
+  background: #f4f7ff;
+  color: #1c2640;
+  font-size: 0.86em;
+  font-weight: 600;
+  line-height: 1.45;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.25);
+  animation: bubbleIn 0.3s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+/* ふきだしの しっぽ */
+.quiz-bubble::before {
+  content: '';
+  position: absolute;
+  left: -0.45em;
+  bottom: 0.55em;
+  border: 0.5em solid transparent;
+  border-right-color: #f4f7ff;
+  border-left: 0;
+}
+.quiz-coach.yay .quiz-bubble {
+  background: #d9ffe8;
+  color: #0d4a2b;
+}
+.quiz-coach.yay .quiz-bubble::before {
+  border-right-color: #d9ffe8;
+}
+.quiz-coach.oops .quiz-bubble {
+  background: #ffe3e3;
+  color: #6b1a1a;
+}
+.quiz-coach.oops .quiz-bubble::before {
+  border-right-color: #ffe3e3;
+}
+@keyframes coachIdle {
+  0%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  50% {
+    transform: translateY(-3px) scale(0.97, 1.04);
+  }
+}
+@keyframes coachYay {
+  0% {
+    transform: translateY(0) scale(1.1, 0.88);
+  }
+  45% {
+    transform: translateY(-14px) scale(0.92, 1.1);
+  }
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+}
+@keyframes coachOops {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-5px) rotate(-6deg);
+  }
+  60% {
+    transform: translateX(5px) rotate(5deg);
+  }
+}
+@keyframes bubbleIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.92);
+  }
 }
 .quiz-choices {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0.7em;
-  padding-bottom: 1.2em;
+  padding-bottom: calc(1.2em + env(safe-area-inset-bottom, 0px));
+}
+/* 判定シートが 出たら すき間を つめて、問題と 答えが シートの 上に おさまる ように */
+.study-page.quiz.answered .quiz-answer {
+  padding-top: 0.6em;
+}
+.study-page.quiz.answered .quiz-choices {
+  padding-bottom: 0.9em;
+}
+.study-page.quiz.answered .quiz-coach {
+  margin-bottom: 0.4em;
+}
+/* 数式を 作る 問題：表は 問題の 下、キーボードは 画面の 下 */
+.quiz-body.formula .q-formula {
+  flex: 1;
+  margin-top: 1em;
+}
+.quiz-body.formula .mini-table {
+  align-self: center;
+}
+.quiz-body.formula .q-formula form {
+  width: 100%;
+  justify-content: flex-end;
+  padding-bottom: calc(1.2em + env(safe-area-inset-bottom, 0px));
+}
+@keyframes quizCardIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
 }
 .quiz-choice {
   position: relative;
@@ -4625,6 +4797,11 @@ kbd {
   .quiz-choice.miss,
   .quiz-combo,
   .quiz-fb,
+  .quiz-card,
+  .quiz-coach-face,
+  .quiz-coach.yay .quiz-coach-face,
+  .quiz-coach.oops .quiz-coach-face,
+  .quiz-bubble,
   .fb-badge,
   .fb-combo {
     animation: none;
@@ -4852,6 +5029,33 @@ kbd {
 }
 .phone .quiz-choices {
   grid-template-columns: 1fr;
+  gap: 10px;
+}
+.phone .quiz-card {
+  padding: 14px 16px 16px;
+  border-radius: 18px;
+}
+.phone .quiz-q {
+  font-size: 19px;
+}
+.phone .quiz-coach-face {
+  width: 52px;
+  height: 52px;
+}
+.phone .quiz-body.formula .mini-table {
+  font-size: 15px;
+}
+/* 短い 答え（B2・13 など）は 2列の 大きな タイルに */
+.phone .quiz-answer.short .quiz-choices {
+  grid-template-columns: 1fr 1fr;
+}
+.phone .quiz-answer.short .quiz-choice {
+  min-height: 64px;
+  font-size: 20px;
+  font-weight: 700;
+}
+.phone .quiz-answer.short .quiz-choice .num {
+  font-size: 13px;
 }
 .phone .quiz-fb {
   margin: 0 -14px;
@@ -4859,7 +5063,8 @@ kbd {
   padding-right: 14px;
 }
 .phone .quiz-choice {
-  min-height: 52px;
+  min-height: 56px;
+  font-size: 16px;
 }
 
 /* 背の 低い スマホ（iPhone SE など）：タイトルと 戦闘の 数式を つめる */

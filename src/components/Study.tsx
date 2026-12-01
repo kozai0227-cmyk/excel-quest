@@ -10,6 +10,8 @@ import { getStreak, recordStudy, type StreakInfo } from '../game/streak'
 import { getBests, recordBest } from '../game/studyBest'
 import { chapterAllowed, openUnlock, useUnlockScreen, useUnlocked } from '../game/store'
 import { FormulaQuestion } from './FormulaQuestion'
+import { withTerms } from './terms'
+import { Portrait } from './Portrait'
 import { isNative } from '../game/native'
 import { tr } from '../game/lang'
 import {
@@ -393,6 +395,8 @@ function CourseMenu({
 }
 
 // ================================================================ 問題を 解く
+const COACH = { creature: 'celime' } as const
+
 function Quiz({
   title,
   items,
@@ -498,38 +502,61 @@ function Quiz({
           </span>
         )}
       </div>
-      <div className="quiz-body">
-        <div className="quiz-tags">
-          {ch && <span className="tag">{chapterTag(ch)}</span>}
-          {item.similar && <span className="tag similar">{tr('類題', 'Similar')}</span>}
-          <span className="tag kind">{q.type === 'choice' ? tr('えらぶ', 'Choose') : tr('数式を 作る', 'Write a formula')}</span>
+      <div className={`quiz-body ${q.type}`}>
+        {/* 問題カード：種類の 札と 問題文（関数名・数式・セルは 金色の 札） */}
+        <div className="quiz-card" key={idx}>
+          <div className="quiz-tags">
+            <span className={`tag kind ${q.type}`}>
+              <span aria-hidden="true">{q.type === 'choice' ? '👆' : '✍️'}</span>
+              {q.type === 'choice' ? tr('えらぶ', 'Choose') : tr('数式を 作る', 'Write a formula')}
+            </span>
+            {/* コースの 名前と 同じ 章なら くり返さない */}
+            {ch && !title.startsWith(chapterTag(ch)) && <span className="tag">{chapterTag(ch)}</span>}
+            {item.similar && <span className="tag similar">{tr('類題', 'Similar')}</span>}
+          </div>
+          <div className="quiz-q">{withTerms(q.q, 'quiz-term')}</div>
         </div>
-        <div className="quiz-q">{q.q}</div>
         {q.type === 'choice' ? (
-          <div className="quiz-choices">
-            {choices.map((c, i) => (
-              <button
-                key={c}
-                type="button"
-                data-nosfx
-                disabled={!!fb}
-                style={{ '--i': i } as CSSProperties}
-                className={`quiz-choice ${i === cursor && !fb && (keyNav || !touch) ? 'on' : ''} ${fb && c === q.answer ? (fb.ok ? 'right' : 'reveal') : ''} ${fb && !fb.ok && i === cursor ? 'miss' : ''} ${fb && c !== q.answer && !(i === cursor && !fb.ok) ? 'dim' : ''}`}
-                onPointerEnter={(e) => {
-                  if (fb || e.pointerType !== 'mouse') return
-                  setKeyNav(false)
-                  setCursor(i)
-                }}
-                onClick={() => {
-                  if (fb) return
-                  setCursor(i)
-                  answer(c === q.answer)
-                }}
-              >
-                <span className="num">{i + 1}</span>
-                <span className="txt">{c}</span>
-              </button>
-            ))}
+          // 選択肢は 親指の 届く 画面の 下に よせる（短い 答えは 2列の 大きな タイル）
+          <div className={`quiz-answer ${choices.every((c) => c.length <= 8 && !c.includes('\n')) ? 'short' : ''}`}>
+            {/* 案内役の セルイム：答えを 待つ 間は ゆれ、正解で はね、まちがいで しょんぼり */}
+            <div className={`quiz-coach ${fb ? (fb.ok ? 'yay' : 'oops') : ''}`} aria-hidden="true">
+              <Portrait src={COACH} className="quiz-coach-face" />
+              <span className="quiz-bubble" key={fb ? (fb.ok ? 'y' : 'n') : 'q'}>
+                {fb
+                  ? fb.ok
+                    ? tr('その とおりぷる！', "That's right, wob!")
+                    : tr('おしいぷる… 下で 確かめよう', 'So close, wob... check below')
+                  : touch
+                    ? tr('どれだと 思うぷる？ タップして 答えてね', 'Which one, wob? Tap your answer')
+                    : tr('どれだと 思うぷる？ 1〜4 キーでも 答えられるよ', 'Which one, wob? You can press 1–4 too')}
+              </span>
+            </div>
+            <div className="quiz-choices">
+              {choices.map((c, i) => (
+                <button
+                  key={c}
+                  type="button"
+                  data-nosfx
+                  disabled={!!fb}
+                  style={{ '--i': i } as CSSProperties}
+                  className={`quiz-choice ${i === cursor && !fb && (keyNav || !touch) ? 'on' : ''} ${fb && c === q.answer ? (fb.ok ? 'right' : 'reveal') : ''} ${fb && !fb.ok && i === cursor ? 'miss' : ''} ${fb && c !== q.answer && !(i === cursor && !fb.ok) ? 'dim' : ''}`}
+                  onPointerEnter={(e) => {
+                    if (fb || e.pointerType !== 'mouse') return
+                    setKeyNav(false)
+                    setCursor(i)
+                  }}
+                  onClick={() => {
+                    if (fb) return
+                    setCursor(i)
+                    answer(c === q.answer)
+                  }}
+                >
+                  <span className="num">{i + 1}</span>
+                  <span className="txt">{c}</span>
+                </button>
+              ))}
+            </div>
           </div>
         ) : (
           !fb && (
