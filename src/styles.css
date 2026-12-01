@@ -1368,6 +1368,34 @@ button {
   z-index: 100;
   overflow: auto;
 }
+/* 依頼を 開くと 背景が ふっと 暗く なり、紙が 下から せり上がる（backwards：終われば transform を 残さない） */
+.quest-overlay {
+  animation: questFade 0.22s ease-out backwards;
+}
+.quest-overlay > .quest {
+  animation: questRise 0.36s cubic-bezier(0.2, 0.9, 0.25, 1.04) 0.03s backwards;
+}
+@keyframes questFade {
+  from {
+    background-color: transparent;
+  }
+}
+@keyframes questRise {
+  from {
+    opacity: 0;
+    transform: translateY(32px) scale(0.98);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .quest-overlay > .quest {
+    animation: questFade2 0.2s ease-out backwards;
+  }
+  @keyframes questFade2 {
+    from {
+      opacity: 0;
+    }
+  }
+}
 .quest {
   width: min(1180px, 100%);
   max-height: calc(100dvh - 32px);
