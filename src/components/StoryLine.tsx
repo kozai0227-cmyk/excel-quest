@@ -4,6 +4,7 @@ import { useInputMode } from '../game/inputMode'
 import { cue, sfx } from '../game/sound'
 import { tr } from '../game/lang'
 import { reduceMotion } from './QuestClear'
+import { typeStep, useTextSpeed } from '../game/textSpeed'
 import './StoryLine.css'
 
 /**
@@ -42,11 +43,14 @@ export function StoryLine({
     cue(text)
   }, [id]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // 設定の「メッセージの 速さ」に 合わせた 文字送り
+  const step = typeStep(28, useTextSpeed())
   useEffect(() => {
     if (!typing) return
-    const t = setTimeout(() => setShown((n) => n + 1), 28)
+    if (!step.ms) return setShown(text.length)
+    const t = setTimeout(() => setShown((n) => n + step.chars), step.ms)
     return () => clearTimeout(t)
-  }, [typing, shown])
+  }, [typing, shown, step.ms, step.chars, text.length])
 
   const advance = () => {
     if (typing) return setShown(text.length)
