@@ -1,0 +1,308 @@
+/* ================= スマホ：数式を ボタンで 組み立てる キーボード =================
+   iPhone の キーボードの ように 押しやすい 高さの キー、押すと 沈む 感触、
+   短い キーは 上に 大きな 吹き出し。入力欄は 関数・参照を 色分けし、表の 参照セルも 同じ 色で 囲む */
+.fpad {
+  --key-h: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-family: system-ui, 'Hiragino Sans', sans-serif;
+  font-size: 15px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.fpad-groups {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 7px 7px 8px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+.fpad-group {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+}
+.fpad-label {
+  flex: none;
+  width: 2.4em;
+  line-height: var(--key-h);
+  font-size: 11px;
+  font-weight: 700;
+  color: #8a93a8;
+  text-align: center;
+}
+/* 英語の 見出し（Functions・Symbols）は 長いので 広げる */
+html:lang(en) .fpad-label {
+  width: 4.6em;
+  font-size: 10px;
+}
+.fpad-chips {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.fpad-group.keypad .fpad-chips {
+  flex-wrap: nowrap;
+  gap: 5px;
+}
+.fpad-group.keypad .chip {
+  min-width: 0;
+  flex: 1;
+  padding: 0;
+}
+
+/* ---- キー ---- */
+.chip {
+  position: relative;
+  flex: 1 0 auto;
+  min-width: 44px;
+  height: var(--key-h);
+  padding: 0 10px;
+  border: 0;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #454c5e, #383e4e);
+  box-shadow:
+    0 2px 0 #11141b,
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 16px;
+  font-weight: 600;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 0.06s ease,
+    box-shadow 0.06s ease,
+    filter 0.06s ease;
+}
+.chip.fn {
+  background: linear-gradient(180deg, #1f5a57, #184845);
+  color: #9ff3e4;
+  letter-spacing: 0.02em;
+}
+.chip-paren {
+  margin-left: 1px;
+  opacity: 0.55;
+}
+.chip.ref {
+  background: linear-gradient(180deg, #2b3d63, #233354);
+  color: #c8dbff;
+}
+.chip.sym {
+  flex: 1 1 0;
+  min-width: 28px;
+  padding: 0;
+  font-size: 19px;
+}
+.chip.hot,
+.chip:active {
+  transform: translateY(2px) scale(0.97);
+  box-shadow:
+    0 0 0 #11141b,
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  filter: brightness(1.25);
+}
+.chip:disabled {
+  opacity: 0.35;
+}
+/* 短い キー（記号・数字）は 押している 間 上に 大きな 吹き出し（iPhone の キーボードと 同じ） */
+.chip[data-k].hot::after {
+  content: attr(data-k);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 4px);
+  z-index: 3;
+  min-width: 46px;
+  padding: 0 6px;
+  height: 52px;
+  transform: translateX(-50%);
+  border-radius: 12px;
+  background: #f4f6fa;
+  color: #111;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+  font-size: 26px;
+  line-height: 52px;
+  text-align: center;
+  pointer-events: none;
+  animation: fpadCallout 0.09s ease-out;
+}
+@keyframes fpadCallout {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px) scale(0.8);
+  }
+}
+
+/* ---- 操作キー（F4・クリア・⌫） ---- */
+.fpad-actions {
+  display: flex;
+  gap: 6px;
+}
+.chip.act {
+  flex: 1 1 0;
+  height: 38px;
+  font-family: inherit;
+  font-size: 14px;
+}
+.chip.act.abs {
+  background: linear-gradient(180deg, #5a4a1c, #4a3d17);
+  color: #ffe08a;
+}
+.chip.act.clear {
+  background: linear-gradient(180deg, #3a3f4c, #30343f);
+  color: #c9cfdb;
+}
+.chip.act.del {
+  background: linear-gradient(180deg, #5b3540, #4a2b34);
+  color: #ffd2da;
+  font-size: 19px;
+}
+.chip.act.main {
+  background: var(--brand);
+}
+
+/* ---- 入力欄：色分けした 数式と 点滅する カーソル ---- */
+.fpad-formula {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 6px 12px;
+  background: #fff;
+  color: #222;
+  border: 2px solid var(--brand);
+  border-radius: 12px;
+  box-shadow: 0 0 0 4px rgba(47, 180, 160, 0.18);
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 18px;
+  word-break: break-all;
+}
+.fpad-target {
+  flex: none;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: #e3f4ee;
+  color: var(--brand);
+  font-size: 13px;
+  font-weight: 700;
+}
+.fpad-text {
+  min-width: 0;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: 3px;
+}
+.fl-eq {
+  color: #888;
+  margin-right: 1px;
+}
+.fl-func {
+  color: #0d7c6d;
+  font-weight: 800;
+}
+.fl-paren,
+.fl-sep,
+.fl-op {
+  color: #666;
+  padding: 0 1px;
+}
+.fl-op {
+  padding: 0 3px;
+}
+.fl-num {
+  color: #1c4fbf;
+}
+.fl-str {
+  color: #a35a00;
+}
+.fl-ref {
+  margin: 0 1px;
+  padding: 0 4px;
+  border-radius: 5px;
+  font-weight: 700;
+  color: var(--rc);
+  background: var(--rc-bg);
+}
+.fl-last {
+  display: inline-block;
+  animation: flPop 0.24s cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+@keyframes flPop {
+  from {
+    transform: translateY(5px) scale(0.6);
+    opacity: 0.2;
+  }
+}
+.fl-caret {
+  width: 2px;
+  height: 1.15em;
+  margin-left: 2px;
+  border-radius: 1px;
+  background: var(--brand);
+  animation: flBlink 1s steps(1) infinite;
+}
+@keyframes flBlink {
+  50% {
+    opacity: 0;
+  }
+}
+.fpad-ph {
+  margin-left: 6px;
+  color: #999;
+  font-family: system-ui, 'Hiragino Sans', sans-serif;
+  font-size: 12px;
+}
+
+/* 参照の 色（表計算アプリの 数式の 参照と 同じ 考え方：同じ 参照は 同じ 色） */
+.rc0 {
+  --rc: #2563d9;
+  --rc-bg: #e3edff;
+}
+.rc1 {
+  --rc: #d23c35;
+  --rc-bg: #ffe6e4;
+}
+.rc2 {
+  --rc: #8445d6;
+  --rc-bg: #f0e6ff;
+}
+.rc3 {
+  --rc: #17904a;
+  --rc-bg: #def6e7;
+}
+.rc4 {
+  --rc: #c86f12;
+  --rc-bg: #fff0dc;
+}
+.rc5 {
+  --rc: #c0367f;
+  --rc-bg: #ffe4f2;
+}
+/* 表の 参照セル：同じ 色で うすく ぬって 囲む */
+.gs-table td.ref,
+.mini-table td.ref {
+  background: var(--rc-bg);
+  box-shadow: inset 0 0 0 2px var(--rc);
+  transition: background 0.15s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip,
+  .chip[data-k].hot::after,
+  .fl-last,
+  .gs-table td.ref,
+  .mini-table td.ref {
+    animation: none;
+    transition: none;
+  }
+  .fl-caret {
+    animation: none;
+  }
+}

@@ -143,3 +143,55 @@ export function battlePad(hint: string, rows: number, cols: number, target: stri
     ...(values.length ? [{ label: tr('値', 'Values'), chips: values }] : []),
   ]
 }
+
+// ---------------------------------------------------------------- 数式の 色分け（表計算アプリの ように 参照ごとに 色を つける）
+export type PartKind = 'func' | 'ref' | 'num' | 'str' | 'op' | 'paren' | 'sep'
+export interface FormulaPart {
+  text: string
+  kind: PartKind
+  /** 参照の 色（0〜5。同じ 参照は 同じ 色） */
+  color?: number
+  /** もとの ボタンの 番号（さいごに 押した ものを はねさせる） */
+  last?: boolean
+}
+export const REF_COLORS = 6
+
+/** ボタンの 並びを 色分けした 部品に する。「B2 : B11」は ひとつの 範囲として 1色に まとめる。cells は 参照している セル → 色 */
+export function colorParts(chips: string[]): { parts: FormulaPart[]; cells: Map<string, number> } {
+  const parts: FormulaPart[] = []
+  const cells = new Map<string, number>()
+  const colorOf = new Map<string, number>()
+  const paint = (ref: string) => {
+    const key = ref.replace(/\$/g, '')
+    let n = colorOf.get(key)
+    if (n === undefined) colorOf.set(key, (n = colorOf.size % REF_COLORS))
+    const [a, b = a] = key.split(':')
+    const p = parseAddr(a)
+    const q = parseAddr(b)
+    // 広すぎる 範囲は 色を ぬらない（列まるごと など）
+    if ((Math.abs(p.r - q.r) + 1) * (Math.abs(p.c - q.c) + 1) <= 600)
+      for (let r = Math.min(p.r, q.r); r <= Math.max(p.r, q.r); r++)
+        for (let c = Math.min(p.c, q.c); c <= Math.max(p.c, q.c); c++) if (!cells.has(addr(r, c))) cells.set(addr(r, c), n)
+    return n
+  }
+  for (let i = 0; i < chips.length; i++) {
+    const t = chips[i]
+    const last = i === chips.length - 1
+    // 「B2」「:」「B11」→ 範囲 B2:B11（:の あとが まだ なら B2: まで）
+    if (isRef(t) && chips[i + 1] === ':') {
+      const end = chips[i + 2] && isRef(chips[i + 2]) ? chips[i + 2] : ''
+      const text = t + ':' + end
+      parts.push({ text, kind: 'ref', color: paint(end ? text : t), last: i + (end ? 2 : 1) === chips.length - 1 })
+      i += end ? 2 : 1
+      continue
+    }
+    if (isRefOrRange(t)) parts.push({ text: t, kind: 'ref', color: paint(t), last })
+    else if (/^[A-Z][A-Z0-9.]*\($/.test(t)) parts.push({ text: t.slice(0, -1), kind: 'func', last }, { text: '(', kind: 'paren' })
+    else if (/^\d/.test(t)) parts.push({ text: t, kind: 'num', last })
+    else if (t.startsWith('"')) parts.push({ text: t, kind: 'str', last })
+    else if (t === '(' || t === ')') parts.push({ text: t, kind: 'paren', last })
+    else if (t === ',' || t === ':') parts.push({ text: t, kind: 'sep', last })
+    else parts.push({ text: t, kind: 'op', last })
+  }
+  return { parts, cells }
+}

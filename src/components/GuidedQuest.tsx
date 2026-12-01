@@ -5,6 +5,8 @@ import { npcName } from '../data/en'
 import { addr, colName, evaluate, formatValue, parseAddr, type Grid, type Value } from '../game/formula'
 import { guideChips, pickRef, rangeCells, stepCells, toggleLastRef, tryFormula, type GuideStep, type TryResult } from '../game/guide'
 import { FormulaPad } from './FormulaPad'
+import { FormulaLine } from './FormulaLine'
+import { colorParts } from '../game/formulaTokens'
 import { useCellPick } from './useCellPick'
 import { useFitWidths } from './useFitWidths'
 import { stretchWidths, useBoxSize } from './useStretch'
@@ -161,6 +163,8 @@ export function GuidedQuest({ quest, steps, onClear, onClose, exp }: Props) {
 
   // 表の 目立たせる 場所
   const focus = new Set(step.kind === 'formula' ? [step.target] : step.focus ? rangeCells(step.focus) : [])
+  // 組み立て中の 数式：参照ごとに 色を つけ、表の 同じ セルも 同じ 色で 囲む（表計算アプリと 同じ）
+  const painted = useMemo(() => colorParts(step.kind === 'formula' ? chips : []), [step.kind, chips])
   const fillArea = new Set(step.kind === 'formula' && step.fill ? rangeCells(step.fill) : [])
   const wrong = new Set(trial?.wrong ?? [])
 
@@ -263,6 +267,7 @@ export function GuidedQuest({ quest, steps, onClear, onClose, exp }: Props) {
           inspect={inspect}
           onInspect={setInspect}
           onPick={picking ? pickFromSheet : null}
+          refs={picking ? painted.cells : undefined}
         />
 
         <div ref={card} className={`guide-card ${solved ? 'solved' : ''}`}>
@@ -300,22 +305,23 @@ export function GuidedQuest({ quest, steps, onClear, onClose, exp }: Props) {
               </div>
             ) : (
               <>
-                <div key={shake.target === 'formula' ? shake.key : 0} className={`fpad-formula ${shake.target === 'formula' ? 'shake' : ''} ${solved ? 'ok' : ''}`}>
-                  <span className="fpad-target">{step.target}</span>
-                  <span className="fpad-text">
-                    ={chips.join('')}
-                    {!chips.length && !solved && <span className="fpad-ph">{tr('ボタンか、表を タップ（長押しで 範囲）', 'Tap a button or the sheet (hold for a range)')}</span>}
-                  </span>
-                </div>
+                <FormulaLine
+                  key={shake.target === 'formula' ? shake.key : 0}
+                  className={`${shake.target === 'formula' ? 'shake' : ''} ${solved ? 'ok' : ''}`}
+                  target={step.target}
+                  parts={painted.parts}
+                  done={solved}
+                  placeholder={solved ? undefined : tr('ボタンか、表を タップ（長押しで 範囲）', 'Tap a button or the sheet (hold for a range)')}
+                />
                 {!solved && (
                   <>
                     <FormulaPad
                       groups={groups}
                       onChip={(t) => editChips([...chips, t])}
                       actions={[
-                        { label: 'F4 ($)', onClick: () => editChips(toggleLastRef(chips)) },
-                        { label: '⌫', onClick: () => editChips(chips.slice(0, -1)) },
-                        { label: tr('クリア', 'Clear'), onClick: () => editChips([]) },
+                        { label: 'F4 ($)', kind: 'abs', onClick: () => editChips(toggleLastRef(chips)), disabled: !chips.length },
+                        { label: tr('クリア', 'Clear'), kind: 'clear', onClick: () => editChips([]), disabled: !chips.length },
+                        { label: '⌫', kind: 'del', onClick: () => editChips(chips.slice(0, -1)), disabled: !chips.length },
                       ]}
                     />
                     <button className="guide-go gq-go" disabled={!chips.length || !!trial} onClick={submit}>
@@ -365,9 +371,11 @@ interface SheetProps {
   onInspect(a: string): void
   /** 数式の 入力中：タップした セル・ドラッグした 範囲を 数式に 入れる */
   onPick: ((ref: string) => void) | null
+  /** 数式が 参照している セル → 色 */
+  refs?: Map<string, number>
 }
 
-function Sheet({ grid, values, colWidths, focus, fillArea, wrong, changed, inspect, onInspect, onPick }: SheetProps) {
+function Sheet({ grid, values, colWidths, focus, fillArea, wrong, changed, inspect, onInspect, onPick, refs }: SheetProps) {
   const scroller = useRef<HTMLDivElement>(null)
   const { selecting, handlers, ref } = useCellPick(onPick, scroller)
   const cols = grid[0].length
@@ -452,6 +460,7 @@ function Sheet({ grid, values, colWidths, focus, fillArea, wrong, changed, inspe
                     wrong.has(a) ? 'wrong' : '',
                     a === inspect ? 'inspect' : '',
                     selecting.has(a) ? 'selecting' : '',
+                    refs?.has(a) ? `ref rc${refs.get(a)}` : '',
                   ].join(' ')
                   return (
                     <td key={flash.has(a) ? `${c}-${changed.key}` : c} data-a={a} className={`${cls} ${flash.has(a) ? 'gs-new' : ''}`} onClick={onPick ? undefined : () => onInspect(a)}>

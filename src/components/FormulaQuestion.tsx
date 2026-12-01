@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import type { Question } from '../data/bosses'
 import { colName, parseAddr, toggleAbsAt } from '../game/formula'
-import { battlePad, learnedFuncs, pickRef, toggleLastRef } from '../game/formulaTokens'
+import { battlePad, colorParts, learnedFuncs, pickRef, toggleLastRef } from '../game/formulaTokens'
 import { tableSize } from '../game/judge'
 import { FormulaPad } from './FormulaPad'
+import { FormulaLine } from './FormulaLine'
 import { useCellPick } from './useCellPick'
 import { tr } from '../game/lang'
 
@@ -32,6 +33,9 @@ export function FormulaQuestion({ q, skills, touch, label, showHint, onSubmit }:
   /** スマホ：この問題で 選べる 数式ボタン */
   const [pad] = useState(() => battlePad(q.hint, rows, cols, q.target, learnedFuncs(skills)))
 
+  // 組み立て中の 数式の 色分け（表の 参照セルも 同じ 色で 囲む）
+  const painted = colorParts(touch ? chips : [])
+
   // 表を タップ・ドラッグして セル・範囲を 数式に 入れる（直前が 参照なら 置きかえ）
   const cellPick = useCellPick((ref) => {
     if (ref === q.target) return
@@ -59,7 +63,7 @@ export function FormulaQuestion({ q, skills, touch, label, showHint, onSubmit }:
                 const isCopy = copyCells.some((p) => p.r === r && p.c === c)
                 const a = `${colName(c)}${r + 1}`
                 return (
-                  <td key={c} data-a={a} className={`${isT ? 'target' : isCopy ? 'copy' : ''} ${cellPick.selecting.has(a) ? 'selecting' : ''}`}>
+                  <td key={c} data-a={a} className={`${isT ? 'target' : isCopy ? 'copy' : ''} ${cellPick.selecting.has(a) ? 'selecting' : ''} ${painted.cells.has(a) ? `ref rc${painted.cells.get(a)}` : ''}`}>
                     {isT ? '？' : isCopy ? '⇩' : (q.table[r]?.[c] ?? '')}
                   </td>
                 )
@@ -76,20 +80,14 @@ export function FormulaQuestion({ q, skills, touch, label, showHint, onSubmit }:
       >
         {touch ? (
           <>
-            <div className="fpad-formula">
-              <span className="fpad-target">{q.target}</span>
-              <span className="fpad-text">
-                ={chips.join('')}
-                {!chips.length && <span className="fpad-ph">{tr('ボタンか、表を タップ（長押しで 範囲）', 'Tap a button or the sheet (hold for a range)')}</span>}
-              </span>
-            </div>
+            <FormulaLine target={q.target} parts={painted.parts} placeholder={tr('ボタンか、表を タップ（長押しで 範囲）', 'Tap a button or the sheet (hold for a range)')} />
             <FormulaPad
               groups={pad}
               onChip={(t) => setChips((c) => [...c, t])}
               actions={[
-                { label: 'F4 ($)', onClick: () => setChips(toggleLastRef) },
-                { label: '⌫', onClick: () => setChips((c) => c.slice(0, -1)) },
-                { label: tr('クリア', 'Clear'), onClick: () => setChips([]) },
+                { label: 'F4 ($)', kind: 'abs', onClick: () => setChips(toggleLastRef), disabled: !chips.length },
+                { label: tr('クリア', 'Clear'), kind: 'clear', onClick: () => setChips([]), disabled: !chips.length },
+                { label: '⌫', kind: 'del', onClick: () => setChips((c) => c.slice(0, -1)), disabled: !chips.length },
               ]}
             />
           </>
