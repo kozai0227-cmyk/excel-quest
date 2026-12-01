@@ -1,0 +1,220 @@
+/* ---------------- 画面の 切りかえ演出 ---------------- */
+
+/* エンカウント：光が はじけ → 上下の 斜めの 幕が 閉じ → 合わせ目に 光の すじ */
+.enc-wipe {
+  --enc: #070a14;
+  --glow: #ffffff;
+  position: absolute;
+  inset: 0;
+  z-index: 45;
+  overflow: hidden;
+  pointer-events: none;
+}
+.enc-wipe.boss {
+  --enc: #12061f;
+  --glow: #d7b2ff;
+}
+.enc-wipe.ambush {
+  --enc: #1a0507;
+  --glow: #ff8f80;
+}
+.enc-wipe.first {
+  --glow: #ffe08a;
+}
+.enc-wipe i {
+  position: absolute;
+  display: block;
+}
+.enc-burst {
+  inset: -30%;
+  background: radial-gradient(
+    circle at 50% 50%,
+    var(--glow) 0%,
+    color-mix(in srgb, var(--glow) 55%, transparent) 22%,
+    transparent 58%
+  );
+  opacity: 0;
+  animation: encBurst 0.4s ease-out forwards;
+}
+@keyframes encBurst {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+.enc-shard {
+  left: -40%;
+  width: 180%;
+  height: 78%;
+  background: var(--enc);
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--glow) 70%, transparent),
+    0 0 28px 4px color-mix(in srgb, var(--glow) 45%, transparent);
+}
+.enc-shard.a {
+  top: -28%;
+  transform: rotate(-11deg) translateY(-135%);
+  animation: encShardA 0.36s cubic-bezier(0.75, 0, 0.25, 1) 0.05s forwards;
+}
+.enc-shard.b {
+  bottom: -28%;
+  transform: rotate(-11deg) translateY(135%);
+  animation: encShardB 0.36s cubic-bezier(0.75, 0, 0.25, 1) 0.05s forwards;
+}
+@keyframes encShardA {
+  to {
+    transform: rotate(-11deg) translateY(1%);
+  }
+}
+@keyframes encShardB {
+  to {
+    transform: rotate(-11deg) translateY(-1%);
+  }
+}
+/* 幕が 閉じた 合わせ目を 走る 光の すじ */
+.enc-shard.b::before {
+  content: "";
+  position: absolute;
+  left: 18%;
+  top: -2px;
+  width: 64%;
+  height: 4px;
+  border-radius: 4px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--glow) 30%,
+    #fff 50%,
+    var(--glow) 70%,
+    transparent
+  );
+  box-shadow: 0 0 18px 4px color-mix(in srgb, var(--glow) 70%, transparent);
+  transform: scaleX(0);
+  opacity: 0;
+  animation: encSlash 0.2s ease-out 0.25s forwards;
+}
+@keyframes encSlash {
+  0% {
+    opacity: 1;
+    transform: scaleX(0);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(1);
+  }
+}
+/* 念のため 最後は かならず 真っ暗に（どんな 縦横比でも すき間を 残さない） */
+.enc-wipe::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--enc);
+  opacity: 0;
+  animation: encEnd 0.45s steps(1, end) forwards;
+}
+@keyframes encEnd {
+  0%,
+  90% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+/* 画面が 切りかわった ときの 幕：上に かぶさって すっと 消える */
+.scene-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 44;
+  pointer-events: none;
+  background: #05070d;
+  animation: veilOut 0.34s cubic-bezier(0.3, 0, 0.2, 1) forwards;
+}
+/* 依頼から もどる ときは うすく 短く（ふっと 町に 戻る） */
+.scene-veil.soft {
+  animation: veilSoft 0.26s ease-out forwards;
+}
+@keyframes veilOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes veilSoft {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 0;
+  }
+}
+/* 戦闘の 入り：まん中から 丸く 開いて 敵が 見える */
+.scene-veil.iris {
+  background: none;
+  overflow: hidden;
+  animation: veilIris 0.55s linear forwards;
+}
+.scene-veil.iris::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 3px rgba(255, 255, 255, 0.55),
+    0 0 0 200vmax #05070d;
+  transform: translate(-50%, -50%);
+  animation: irisOpen 0.55s cubic-bezier(0.6, 0, 0.35, 1) forwards;
+}
+@keyframes irisOpen {
+  to {
+    width: 150vmax;
+    height: 150vmax;
+  }
+}
+@keyframes veilIris {
+  0%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enc-wipe i,
+  .enc-wipe i::before {
+    display: none;
+  }
+  .enc-wipe::after {
+    animation: veilIn 0.3s ease forwards;
+  }
+  @keyframes veilIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  .scene-veil.iris {
+    background: #05070d;
+    animation: veilOut 0.3s ease forwards;
+  }
+  .scene-veil.iris::before {
+    display: none;
+  }
+}

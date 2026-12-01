@@ -38,6 +38,7 @@ import { isTouchDevice, usePhoneLayout } from './game/layout'
 import { bgm, sfx, useBgm } from './game/sound'
 import type { SongName } from './data/music'
 import { isNative } from './game/native'
+import { EncounterWipe, type EncounterKind } from './components/SceneFx'
 import { askReviewAfter, isUnlocked, openUnlock, useUnlockScreen, useUnlocked } from './game/store'
 
 type Scene = 'title' | 'name' | 'prologue' | 'field' | 'quest' | 'battle' | 'epilogue' | 'ending' | 'study'
@@ -102,7 +103,10 @@ export default function App() {
   const [banner, setBanner] = useState<AreaBannerReq | null>(null)
   const [fade, setFade] = useState(false)
   const [whiteIn, setWhiteIn] = useState(false)
-  const [flash, setFlash] = useState(false)
+  /** エンカウントの 切りかえ演出（ふつう・ボス・先制・不意打ちで 色を 変える） */
+  const [flash, setFlash] = useState<EncounterKind | null>(null)
+  /** 画面が 切りかわった ときに 上に かぶせて すっと 消える 幕（iris＝戦闘の 入り、soft＝依頼から もどる） */
+  const [veil, setVeil] = useState<{ key: number; kind: 'dark' | 'soft' | 'iris' } | null>(null)
   const [chapter, setChapter] = useState(1)
   /** 教会で 見ている 関数の 解説（その 町の 関数・技を タブで 切りかえる。閉じると guideDone で 続きへ） */
   const [guide, setGuide] = useState<{ ids: string[]; place: string } | null>(null)
@@ -182,9 +186,9 @@ export default function App() {
   const startBattle = (req: BattleReq) => {
     sfx('encounter')
     bgm(null)
-    setFlash(true)
+    setFlash(ENEMIES[req.id]?.boss ? 'boss' : req.strike === 'ambush' ? 'ambush' : req.strike === 'first' ? 'first' : 'normal')
     setTimeout(() => {
-      setFlash(false)
+      setFlash(null)
       setBattle(req)
       setScene('battle')
     }, 450)
@@ -290,6 +294,17 @@ export default function App() {
       setBattle({ id: bid, scene: sc ?? (ENEMIES[bid].boss ? 'boss' : 'field'), tutorial: bid === 'celime_tutorial', strike: sk === 'first' || sk === 'ambush' ? sk : undefined })
     }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // 画面が 切りかわったら 幕を かぶせて すっと 消す（いきなり 絵が 変わらない ように）
+  const prevScene = useRef(scene)
+  useEffect(() => {
+    const from = prevScene.current
+    prevScene.current = scene
+    // 依頼は 自分で 下から せり上がる。プロローグ明けは 白い 光で 入るので 幕は いらない
+    if (from === scene || scene === 'quest' || whiteIn) return
+    const kind = scene === 'battle' ? 'iris' : from === 'quest' ? 'soft' : 'dark'
+    setVeil((v) => ({ key: (v?.key ?? 0) + 1, kind }))
+  }, [scene]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // 森で目覚める → セルイムとのチュートリアル戦
   useEffect(() => {
@@ -1340,7 +1355,7 @@ export default function App() {
                 ? 'dungeon'
                 : 'field'
   useBgm(/gallery|soundtest|mapview/.test(location.search) ? null : music)
-  const paused = scene !== 'field' || !!dialog || menu || review || travel || busy || flash || unlockOpen || !!guide
+  const paused = scene !== 'field' || !!dialog || menu || review || travel || busy || !!flash || unlockOpen || !!guide
   const pausedRef = useRef(paused)
   pausedRef.current = paused
 
@@ -1461,7 +1476,7 @@ export default function App() {
             )}
             {banner && scene === 'field' && <AreaBanner key={banner.key} req={banner} gs={gs} />}
             {fade && <div className="fade" />}
-            {flash && <div className="encounter-flash" />}
+            {flash && <EncounterWipe kind={flash} />}
             {whiteIn && <div className="white-in" />}
             {menu && (
               <Menu
@@ -1545,6 +1560,7 @@ export default function App() {
           />
         )}
         {unlockOpen && <Unlock />}
+        {veil && <div key={veil.key} className={`scene-veil ${veil.kind}`} aria-hidden onAnimationEnd={() => setVeil(null)} />}
       </div>
       {/* スマホの 縦画面では、戦闘中は ボタンを しまって 画面を 広く使う（コマンドは タップで 選べる） */}
       {/* フィールドは 画面を タップして 歩く（十字キーは 出さない）。タブレットの 戦闘だけ ボタンを 残す */}
