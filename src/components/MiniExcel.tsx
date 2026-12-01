@@ -643,8 +643,9 @@ export function MiniExcel({ initial, initialHistory, colWidths, onChange, spot }
                     style={{ left: lefts[c], top: HEAD_H + r * ROW_H, width: widths[c], height: ROW_H }}
                   >
                     {overflow ? (
-                      // はみ出し部分はクリックを通す（右のセルを選べるように）
-                      <span className="xl-spill" style={{ width: w }}>
+                      // はみ出し部分はクリックを通す（右のセルを選べるように）。
+                      // 幅は 文字の ぶんだけ（表計算アプリと 同じく、文字の 下だけ 罫線が 隠れる）
+                      <span className="xl-spill" style={{ maxWidth: w }}>
                         {formatValue(v)}
                       </span>
                     ) : (
