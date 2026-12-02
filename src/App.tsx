@@ -40,6 +40,8 @@ import type { SongName } from './data/music'
 import { isNative } from './game/native'
 import { EncounterWipe, type EncounterKind } from './components/SceneFx'
 import { recordPlay } from './game/streak'
+import { dailyProgress, type DailyEvent } from './game/daily'
+import { DailyToast } from './components/DailyCard'
 import { askReviewAfter, isUnlocked, openUnlock, useUnlockScreen, useUnlocked } from './game/store'
 
 type Scene = 'title' | 'name' | 'prologue' | 'field' | 'quest' | 'battle' | 'epilogue' | 'ending' | 'study'
@@ -221,10 +223,13 @@ export default function App() {
     showBanner(g.mapId)
   }
 
-  // 開発用：?quest=ID / ?boss=ID（&scene=背景） / ?prologue / ?at=マップ,x,y（&first） / ?ending=章 / ?chest=どうぐ・装備ID・金額 / ?gate=ボスID（&hp=） / ?puzzle=石版ID（&solved=） / ?inn=HP,所持金 ／ &skills=覚えた技ID,…
+  // 開発用：&daily=できごと / ?quest=ID / ?boss=ID（&scene=背景） / ?prologue / ?at=マップ,x,y（&first） / ?ending=章 / ?chest=どうぐ・装備ID・金額 / ?gate=ボスID（&hp=） / ?puzzle=石版ID（&solved=） / ?inn=HP,所持金 ／ &skills=覚えた技ID,…
   useEffect(() => {
     if (!DEV_URL) return
     const p = new URLSearchParams(location.search)
+    // &daily=answer|win|finish|combo：今日の ミッションを その できごとで 達成させて 知らせを 見る
+    const dl = p.get('daily') as DailyEvent | null
+    if (dl && ['answer', 'win', 'finish', 'combo'].includes(dl)) setTimeout(() => dl.split(',').forEach((e) => dailyProgress(e as DailyEvent, 99)), 1500)
     if (p.has('prologue')) return setScene('prologue')
     if (p.has('epilogue')) return setScene('epilogue')
     if (p.has('study')) return setScene('study')
@@ -1004,6 +1009,7 @@ export default function App() {
   const onQuestClear = () => {
     const q = QUESTS[questId!]
     recordPlay()
+    dailyProgress('finish')
     if (q.kind === 'puzzle') {
       const { gs: g1, msgs: lv } = gainExp(gsRef.current, q.reward.exp)
       setGs(() => ({ ...g1, solved: [...g1.solved, q.id] }))
@@ -1078,6 +1084,7 @@ export default function App() {
   const onWin = (r?: { stars: number; retry?: boolean }) => {
     const req = battle!
     recordPlay()
+    if (!req.tutorial) dailyProgress('win')
     const b = ENEMIES[req.id]
     // ボス戦は クリア評価の ★で 報酬が 増える（再挑戦は 半分）。★3つなら 初回だけ ボスメダル
     const st = r ? { mult: 1 + STAR_BONUS * r.stars } : undefined
@@ -1563,6 +1570,7 @@ export default function App() {
           />
         )}
         {unlockOpen && <Unlock />}
+        <DailyToast />
         {veil && <div key={veil.key} className={`scene-veil ${veil.kind}`} aria-hidden onAnimationEnd={() => setVeil(null)} />}
       </div>
       {/* スマホの 縦画面では、戦闘中は ボタンを しまって 画面を 広く使う（コマンドは タップで 選べる） */}

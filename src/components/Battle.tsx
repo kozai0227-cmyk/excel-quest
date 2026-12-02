@@ -30,6 +30,7 @@ import { ComboBadge } from './ComboBadge'
 import { BattleLose, type Missed } from './BattleLose'
 import { hasBossArt } from '../game/bossArt'
 import { cue, sfx, sfxNow, useBgm } from '../game/sound'
+import { dailyProgress } from '../game/daily'
 import { typeStep, useTextSpeed } from '../game/textSpeed'
 
 interface Props {
@@ -352,6 +353,8 @@ export function Battle({ bossId, tutorial, rematch, strike, scene = 'boss', gs, 
     if (usedScroll) setBuff((b) => ({ ...b, scroll: false }))
     // まちがえた 問題は 苦手リストへ（正解したら 外す）
     if (!tutorial) markWeak(curKey.current, ok)
+    // 今日の ミッション：正解の 数（れんぞくは 攻撃の ときに 数える）
+    if (!tutorial && ok) dailyProgress('answer')
     if (!ok) {
       misses.current++
       missed.current = [{ q: q.q, answer: correctText(q), explain: q.explain }, ...missed.current.filter((m) => m.q !== q.q)]
@@ -403,6 +406,7 @@ export function Battle({ bossId, tutorial, rematch, strike, scene = 'boss', gs, 
       })
       setCombo(c)
       stats.current.correct++
+      if (!tutorial) dailyProgress('combo', c)
       stats.current.best = Math.max(stats.current.best, c)
       // 倒したら（✨ を 見せた あと）リザルト画面へ。勝利の 音は 画面が 出た 瞬間に
       if (hp <= 0)
