@@ -507,6 +507,7 @@ const SFX_FEEL: Record<SfxName, Feel | null> = {
   blip: 'tap',
   cancel: 'tap',
   coin: 'soft',
+  mission: 'success',
   door: 'soft',
   encounter: 'heavy',
   correct: 'success',
