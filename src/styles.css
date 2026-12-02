@@ -9487,3 +9487,35 @@ kbd {
     animation: none;
   }
 }
+
+/* ================= PC の 依頼：表の 右と 下の 余りを 薄い 空きマスで うめる（シートが 枠の 端まで 続いて 見える） ================= */
+.xl-colhead.xl-spare,
+.xl-rowhead.xl-spare {
+  color: #b4b4b4;
+  border-color: #e6e6e6;
+  cursor: default;
+  pointer-events: none;
+  overflow: hidden;
+}
+.xl-spare-grid {
+  position: absolute;
+  pointer-events: none;
+}
+/* 机の 依頼画面は 画面の 高さいっぱいの 窓に して、表の 枠を 下まで のばす（本物の 行は 必ず 見える 高さを 確保） */
+.qs-desk .quest {
+  min-height: min(820px, calc(100dvh - max(16px, 7dvh) - 20px));
+}
+.qs-desk .quest-body {
+  flex: 1 1 auto;
+}
+.qs-desk .quest-main .xl {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.qs-desk .quest-main .xl-scroll {
+  flex: 1 1 0;
+  max-height: none;
+  min-height: min(var(--xl-real-h, 200px), calc(100dvh - 300px));
+}

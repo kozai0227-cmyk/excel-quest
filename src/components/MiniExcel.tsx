@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { tr } from '../game/lang'
 import {
   addr,
@@ -23,6 +23,17 @@ const ROW_H = 26
 const HEAD_W = 40
 const HEAD_H = 24
 const DEFAULT_W = 90
+/** 空きマスの 罫線：横線は 行の 高さごとに くり返し、縦線は 列の 幅ごとに 引く（CSS の 背景だけで 描いて 要素を 増やさない） */
+function spareLines(ws: number[]) {
+  const line = '#efefef'
+  let x = 0
+  const stops = ws.map((w) => {
+    const from = x
+    x += w
+    return `transparent ${from}px, transparent ${x - 1}px, ${line} ${x - 1}px, ${line} ${x}px`
+  })
+  return `linear-gradient(to bottom, transparent ${ROW_H - 1}px, ${line} ${ROW_H - 1}px), linear-gradient(to right, ${stops.join(', ')})`
+}
 const REF_COLORS = ['#2f6ad8', '#d83a3a', '#8a44c8', '#1e9a4a', '#c87a10', '#0a9aa8']
 
 interface Sel {
@@ -537,6 +548,16 @@ export function MiniExcel({ initial, initialHistory, colWidths, onChange, spot }
   })
   const totalW = lefts[cols - 1] + widths[cols - 1]
   const totalH = HEAD_H + rows * ROW_H
+  // 右と 下の 余りは 薄い 空きマスで うめる（表計算アプリの ように シートが 枠の 端まで 続いて 見える）。
+  // 空きマスは 押せない 飾り（data-r を 持たないので 選択も 入力も されない）
+  const spareW: number[] = []
+  for (let rest = scrollBox.w ? scrollBox.w - 1 - totalW : 0; rest >= 12; rest -= DEFAULT_W) spareW.push(Math.min(DEFAULT_W, Math.floor(rest)))
+  const spareLefts = spareW.reduce<number[]>((acc, _w, i) => [...acc, i === 0 ? totalW : acc[i - 1] + spareW[i - 1]], [])
+  // 下は 枠の 高さ ちょうどまで（いちばん 下の 空き行は 途中で 切れて よい）。少しの 余りなら 足さない
+  const restH = scrollBox.h ? scrollBox.h - 1 - totalH : 0
+  const sheetH = restH >= 6 ? totalH + restH : totalH
+  const spareRows = Math.ceil((sheetH - totalH) / ROW_H)
+  const sheetW = totalW + spareW.reduce((a, b) => a + b, 0)
   const active = grid[sel.ar][sel.ac]
   const selBox = box(R)
   const clipRange = clip && {
@@ -600,11 +621,11 @@ export function MiniExcel({ initial, initialHistory, colWidths, onChange, spot }
           {formulaView}
         </div>
       </div>
-      <div className="xl-scroll" ref={scrollRef}>
+      <div className="xl-scroll" ref={scrollRef} style={{ '--xl-real-h': `${totalH + 2}px` } as CSSProperties}>
         <div
           ref={sheetRef}
           className="xl-sheet"
-          style={{ width: totalW, height: totalH }}
+          style={{ width: sheetW, height: sheetH }}
           onPointerDown={onPointerDown}
           onDoubleClick={(e) => {
             if ((e.target as HTMLElement).classList.contains('xl-handle')) autoFillDown()
@@ -617,6 +638,23 @@ export function MiniExcel({ initial, initialHistory, colWidths, onChange, spot }
               {colName(c)}
             </div>
           ))}
+          {spareW.map((w, k) => (
+            <div key={`sc${k}`} className="xl-colhead xl-spare" aria-hidden="true" style={{ left: spareLefts[k], width: w, height: HEAD_H }}>
+              {colName(cols + k)}
+            </div>
+          ))}
+          {Array.from({ length: spareRows }, (_, k) => (
+            <div key={`sr${k}`} className="xl-rowhead xl-spare" aria-hidden="true" style={{ top: HEAD_H + (rows + k) * ROW_H, width: HEAD_W, height: Math.min(ROW_H, sheetH - HEAD_H - (rows + k) * ROW_H) }}>
+              {rows + k + 1}
+            </div>
+          ))}
+          {/* 空きマスの 罫線（右の 空き列 × 全部の 行、下の 空き行 × 本物の 列） */}
+          {spareW.length > 0 && (
+            <div className="xl-spare-grid" aria-hidden="true" style={{ left: totalW, top: HEAD_H, width: sheetW - totalW, height: sheetH - HEAD_H, backgroundImage: spareLines(spareW), backgroundSize: `100% ${ROW_H}px, auto` }} />
+          )}
+          {spareRows > 0 && (
+            <div className="xl-spare-grid" aria-hidden="true" style={{ left: HEAD_W, top: totalH, width: totalW - HEAD_W, height: sheetH - totalH, backgroundImage: spareLines(widths), backgroundSize: `100% ${ROW_H}px, auto` }} />
+          )}
           {grid.map((row, r) => (
             <div key={r}>
               <div data-rowhead={r} className={`xl-rowhead ${r >= R.r1 && r <= R.r2 ? 'hl' : ''}`} style={{ top: HEAD_H + r * ROW_H, width: HEAD_W, height: ROW_H }}>
