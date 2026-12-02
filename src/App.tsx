@@ -39,7 +39,8 @@ import { bgm, sfx, useBgm } from './game/sound'
 import type { SongName } from './data/music'
 import { isNative } from './game/native'
 import { EncounterWipe, type EncounterKind } from './components/SceneFx'
-import { recordPlay } from './game/streak'
+import { recordPlay, type StreakInfo } from './game/streak'
+import { StreakUp, fakeStreak } from './components/StreakUp'
 import { dailyProgress, type DailyEvent } from './game/daily'
 import { DailyToast } from './components/DailyCard'
 import { askReviewAfter, isUnlocked, openUnlock, useUnlockScreen, useUnlocked } from './game/store'
@@ -101,6 +102,13 @@ export default function App() {
   /** 旅の地図（町を 選ぶ）を 開いているか */
   const [travel, setTravel] = useState(false)
   const [busy, setBusy] = useState(false)
+  /** その日 はじめて 遊んで 連続記録が のびた（フィールドに もどって 会話が 終わったら 祝う） */
+  const [streakUp, setStreakUp] = useState<StreakInfo | null>(null)
+  /** 冒険で 1日を 数える。のびた ときだけ 祝う 画面を 予約する */
+  const countDay = () => {
+    const r = recordPlay()
+    if (r.grew) setStreakUp(r)
+  }
   const [questId, setQuestId] = useState<string | null>(null)
   const [battle, setBattle] = useState<BattleReq | null>(null)
   const [banner, setBanner] = useState<AreaBannerReq | null>(null)
@@ -230,6 +238,9 @@ export default function App() {
     // &daily=answer|win|finish|combo：今日の ミッションを その できごとで 達成させて 知らせを 見る
     const dl = p.get('daily') as DailyEvent | null
     if (dl && ['answer', 'win', 'finish', 'combo'].includes(dl)) setTimeout(() => dl.split(',').forEach((e) => dailyProgress(e as DailyEvent, 99)), 1500)
+    // &streakup=日数：連続記録が のびた 画面を 見る（?at= などと 合わせて 使う）
+    const su = Number(p.get('streakup'))
+    if (su > 0) setTimeout(() => setStreakUp(fakeStreak(su)), 900)
     if (p.has('prologue')) return setScene('prologue')
     if (p.has('epilogue')) return setScene('epilogue')
     if (p.has('study')) return setScene('study')
@@ -1008,7 +1019,7 @@ export default function App() {
   // ---------------------------------------------------------------- クエスト・戦闘の結果
   const onQuestClear = () => {
     const q = QUESTS[questId!]
-    recordPlay()
+    countDay()
     dailyProgress('finish')
     if (q.kind === 'puzzle') {
       const { gs: g1, msgs: lv } = gainExp(gsRef.current, q.reward.exp)
@@ -1083,7 +1094,7 @@ export default function App() {
 
   const onWin = (r?: { stars: number; retry?: boolean }) => {
     const req = battle!
-    recordPlay()
+    countDay()
     if (!req.tutorial) dailyProgress('win')
     const b = ENEMIES[req.id]
     // ボス戦は クリア評価の ★で 報酬が 増える（再挑戦は 半分）。★3つなら 初回だけ ボスメダル
@@ -1365,7 +1376,9 @@ export default function App() {
                 ? 'dungeon'
                 : 'field'
   useBgm(/gallery|soundtest|mapview/.test(location.search) ? null : music)
-  const paused = scene !== 'field' || !!dialog || menu || review || travel || busy || !!flash || unlockOpen || !!guide
+  // 連続記録の 祝い：フィールドで 会話・メニュー・お店などが 何も 開いていない ときに 出す
+  const showStreakUp = !!streakUp && scene === 'field' && !dialog && !menu && !review && !travel && !busy && !flash && !unlockOpen && !guide && !shop && !chest && !gate && !puzzleGate && !inn
+  const paused = scene !== 'field' || !!dialog || menu || review || travel || busy || !!flash || unlockOpen || !!guide || showStreakUp
   const pausedRef = useRef(paused)
   pausedRef.current = paused
 
@@ -1557,7 +1570,7 @@ export default function App() {
             )}
           </>
         )}
-        {dialog && scene !== 'prologue' && scene !== 'epilogue' && <DialogBox key={dialog.id} req={dialog} />}
+        {dialog && scene !== 'prologue' && scene !== 'epilogue' && <DialogBox key={`dlg-${dialog.id}`} req={dialog} />}
         {guide && (
           <FuncCard
             ids={guide.ids}
@@ -1570,8 +1583,10 @@ export default function App() {
           />
         )}
         {unlockOpen && <Unlock />}
+        {showStreakUp && <StreakUp info={streakUp!} onClose={() => setStreakUp(null)} />}
         <DailyToast />
-        {veil && <div key={veil.key} className={`scene-veil ${veil.kind}`} aria-hidden onAnimationEnd={() => setVeil(null)} />}
+        {/* key は 会話窓（dlg-）と かぶらない ように 名前を つける（同じ 数字だと 古い 会話窓が 消えずに 残る） */}
+        {veil && <div key={`veil-${veil.key}`} className={`scene-veil ${veil.kind}`} aria-hidden onAnimationEnd={() => setVeil(null)} />}
       </div>
       {/* スマホの 縦画面では、戦闘中は ボタンを しまって 画面を 広く使う（コマンドは タップで 選べる） */}
       {/* フィールドは 画面を タップして 歩く（十字キーは 出さない）。タブレットの 戦闘だけ ボタンを 残す */}
