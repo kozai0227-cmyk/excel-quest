@@ -425,3 +425,63 @@
     animation: none;
   }
 }
+
+/* 振動：iPhone の 設定アプリ風の スイッチ（オンで 緑、つまみが 右へ すべる） */
+.i-hap {
+  background: linear-gradient(#b48cff, #7b4fe0);
+}
+.stg-hap {
+  cursor: pointer;
+}
+.stg-hap:active {
+  background: rgba(255, 255, 255, 0.1);
+}
+.stg-hap.off .stg-ico {
+  background: linear-gradient(#6d7790, #4c5468);
+}
+.stg-hap .stg-label small {
+  display: block;
+  margin-top: 0.1em;
+  font-size: 0.72em;
+  font-weight: 600;
+  color: #8d9bb8;
+}
+.stg-switch {
+  flex: none;
+  position: relative;
+  width: 3.1em;
+  height: 1.85em;
+  border-radius: 1em;
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  transition: background 0.25s;
+}
+.stg-switch.on {
+  background: #34c759;
+}
+.stg-switch i {
+  position: absolute;
+  top: 0.15em;
+  left: 0.15em;
+  width: 1.55em;
+  height: 1.55em;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0.12em 0.3em rgba(0, 0, 0, 0.35);
+  transition: transform 0.3s cubic-bezier(0.3, 1.4, 0.5, 1), width 0.15s;
+}
+.stg-switch.on i {
+  transform: translateX(1.25em);
+}
+.stg-hap:active .stg-switch i {
+  width: 1.85em;
+}
+.stg-hap:active .stg-switch.on i {
+  transform: translateX(0.95em);
+}
+@media (prefers-reduced-motion: reduce) {
+  .stg-switch,
+  .stg-switch i {
+    transition: none;
+  }
+}

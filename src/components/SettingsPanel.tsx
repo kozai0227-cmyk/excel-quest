@@ -2,11 +2,12 @@ import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 
 import { isEn, tr } from '../game/lang'
 import { isTouchDevice } from '../game/layout'
 import { isNative } from '../game/native'
+import { setHapticsOn, useHapticsOn } from '../game/haptics'
 import { VOLUME_MAX, sfx, type Volume } from '../game/sound'
 import { TEXT_SPEEDS, setTextSpeed, typeStep, useTextSpeed, type TextSpeed } from '../game/textSpeed'
 import './SettingsPanel.css'
 
-export type SetRow = 'speed' | 'lang' | 'lic' | 'privacy' | 'unlock'
+export type SetRow = 'haptic' | 'speed' | 'lang' | 'lic' | 'privacy' | 'unlock'
 
 interface Props {
   volume: Volume
@@ -126,7 +127,9 @@ export function SettingsPanel({ volume, volRows, rows, cur, ring, unlocked, free
   }
   // 全章解放の 札は アプリ版だけ（購入ずみ／第◯章〜）
   const unlockNote = !isNative ? null : unlocked ? [tr('購入ずみ', 'Purchased'), 'ok'] : [tr(`第${freeChapters + 1}章〜`, `Ch. ${freeChapters + 1}+`), 'gold']
-  const other = rows.filter((r) => r !== 'lang' && r !== 'speed')
+  const other = rows.filter((r) => r !== 'lang' && r !== 'speed' && r !== 'haptic')
+  const hapI = rows.indexOf('haptic')
+  const hapOn = useHapticsOn()
   const langI = rows.indexOf('lang')
   const speedI = rows.indexOf('speed')
   const speed = useTextSpeed()
@@ -135,7 +138,7 @@ export function SettingsPanel({ volume, volRows, rows, cur, ring, unlocked, free
   return (
     <div className={`stg ${ring ? 'ring' : ''}`}>
       <section className="stg-group" style={{ animationDelay: '0ms' }}>
-        <h4 className="stg-cap">{tr('サウンド', 'Sound')}</h4>
+        <h4 className="stg-cap">{hapI >= 0 ? tr('サウンドと 振動', 'Sound & Haptics') : tr('サウンド', 'Sound')}</h4>
         <div className="stg-card">
           {volRows.map(([kind, labelOf], i) => {
             const label = labelOf()
@@ -155,6 +158,31 @@ export function SettingsPanel({ volume, volRows, rows, cur, ring, unlocked, free
               </div>
             )
           })}
+          {hapI >= 0 && (
+            <button
+              type="button"
+              role="switch"
+              aria-checked={hapOn}
+              data-nosfx
+              className={`${rowCls(base + hapI)} stg-hap ${hapOn ? '' : 'off'}`}
+              onClick={() => {
+                onPick(base + hapI)
+                setHapticsOn(!hapOn)
+                sfx('select')
+              }}
+            >
+              <span className="stg-ico i-hap" aria-hidden>
+                📳
+              </span>
+              <span className="stg-label">
+                {tr('振動', 'Haptics')}
+                <small>{tr('正解・ダメージ・決定で ブルッと', 'Feel answers, hits and taps')}</small>
+              </span>
+              <span className={`stg-switch ${hapOn ? 'on' : ''}`} aria-hidden>
+                <i />
+              </span>
+            </button>
+          )}
         </div>
         <p className="stg-foot">
           {isTouchDevice ? tr('つまみを 動かすか 左右の ボタンで 調整。', 'Drag the knob or tap the buttons. ') : tr('← → キーか つまみで 調整。', 'Adjust with ← → or drag the knob. ')}
