@@ -1,0 +1,322 @@
+/*
+ * 連続記録が のびた ときの 画面（冒険で その日 はじめて 遊んだ とき）。
+ * 炎が はねて、数字が 下から くり上がり、今日の 丸に 火が ともる。
+ */
+.streakup-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 58;
+  display: grid;
+  place-items: center;
+  padding: 1em;
+  /* PC は 画面の 幅に 合わせた 大きさ（横長の 画面の 高さに おさまる ように） */
+  font-size: 1.9cqw;
+  background: radial-gradient(circle at 50% 38%, rgba(255, 140, 50, 0.28), rgba(8, 10, 20, 0.86) 62%);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  animation: suFade 0.3s ease both;
+  white-space: normal;
+}
+.phone .streakup-layer {
+  font-size: 16px;
+}
+.streakup-layer.gold {
+  background: radial-gradient(circle at 50% 38%, rgba(255, 210, 80, 0.34), rgba(8, 10, 20, 0.88) 62%);
+}
+@keyframes suFade {
+  from {
+    opacity: 0;
+  }
+}
+
+.streakup {
+  position: relative;
+  width: min(22em, 100%);
+  padding: 1.4em 1.3em 1.2em;
+  border-radius: 1.4em;
+  border: 2px solid rgba(255, 170, 90, 0.45);
+  border-bottom-width: 5px;
+  background: linear-gradient(180deg, #2a1d22, #171523);
+  box-shadow: 0 1.2em 3em rgba(0, 0, 0, 0.55);
+  text-align: center;
+  color: #fff;
+  line-height: 1.35;
+  overflow: hidden;
+  animation: suIn 0.5s cubic-bezier(0.2, 1.3, 0.4, 1) both;
+}
+.gold .streakup {
+  border-color: rgba(255, 215, 106, 0.7);
+  background: linear-gradient(180deg, #33281a, #1a1722);
+}
+@keyframes suIn {
+  from {
+    opacity: 0;
+    transform: translateY(1.5em) scale(0.9);
+  }
+}
+
+/* 炎の 後ろの ぼんやりした 光 */
+.su-glow {
+  position: absolute;
+  left: 50%;
+  top: -3em;
+  width: 16em;
+  height: 12em;
+  transform: translateX(-50%);
+  background: radial-gradient(circle, rgba(255, 150, 60, 0.35), transparent 65%);
+  pointer-events: none;
+}
+.gold .su-glow {
+  background: radial-gradient(circle, rgba(255, 215, 90, 0.42), transparent 65%);
+}
+
+.su-fire {
+  position: relative;
+  width: 5em;
+  height: 5em;
+  margin: 0 auto;
+  display: grid;
+  place-items: center;
+}
+.su-flame {
+  font-size: 4em;
+  line-height: 1;
+  filter: drop-shadow(0 0.1em 0.25em rgba(255, 120, 30, 0.6));
+  animation: suFlame 1.6s ease-in-out infinite;
+  transform-origin: 50% 90%;
+}
+.streakup.lit .su-flame {
+  animation:
+    suBurst 0.55s cubic-bezier(0.3, 1.8, 0.5, 1) both,
+    suFlame 1.6s ease-in-out 0.55s infinite;
+}
+@keyframes suFlame {
+  0%,
+  100% {
+    transform: scale(1) rotate(-3deg);
+  }
+  50% {
+    transform: scale(1.06) rotate(3deg);
+  }
+}
+@keyframes suBurst {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.35) rotate(-4deg);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* くり上がった 瞬間に 飛び散る 火の粉 */
+.su-sparks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.su-sparks i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0.45em;
+  height: 0.45em;
+  margin: -0.225em;
+  border-radius: 50%;
+  background: #ffc457;
+  box-shadow: 0 0 0.4em #ff9a3d;
+  opacity: 0;
+  transform: rotate(var(--a)) translateY(0);
+}
+.gold .su-sparks i {
+  background: #ffe28a;
+}
+.streakup.lit .su-sparks i {
+  animation: suSpark 0.7s ease-out both;
+}
+@keyframes suSpark {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--a)) translateY(-0.8em) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateY(-3.4em) scale(0.4);
+  }
+}
+
+/* 数字：前の 日数が 上へ 抜け、新しい 日数が 下から 入る */
+.su-count {
+  margin-top: 0.1em;
+  height: 3.4em;
+  overflow: hidden;
+  font-family: 'Jersey 10', 'DotGothic16', monospace;
+}
+.su-roll {
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.5s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.su-roll b {
+  display: block;
+  height: 1em;
+  font-size: 3.4em;
+  line-height: 1;
+  font-weight: normal;
+  color: #ffb259;
+  text-shadow: 0 0.06em 0 #8a3b10;
+}
+.gold .su-roll b {
+  color: #ffd76a;
+  text-shadow: 0 0.06em 0 #8a5a10;
+}
+.su-roll .su-old {
+  color: rgba(255, 255, 255, 0.45);
+  text-shadow: none;
+}
+.streakup.lit .su-roll {
+  transform: translateY(-50%);
+}
+
+.su-label {
+  margin: 0;
+  font-size: 1.25em;
+  font-weight: bold;
+  color: #ffd9a8;
+}
+.gold .su-label {
+  color: #ffe9a8;
+}
+.su-badge {
+  display: inline-block;
+  margin: 0.5em 0 0;
+  padding: 0.2em 0.8em;
+  border-radius: 999px;
+  background: rgba(255, 215, 106, 0.16);
+  border: 1px solid rgba(255, 215, 106, 0.55);
+  color: #ffe08a;
+  font-size: 0.85em;
+  font-weight: bold;
+}
+
+/* 今週の しるし */
+.su-week {
+  display: flex;
+  justify-content: center;
+  gap: 0.45em;
+  margin: 1em 0 0;
+  padding: 0.7em 0.5em;
+  border-radius: 0.9em;
+  background: rgba(255, 255, 255, 0.05);
+  list-style: none;
+}
+.su-week li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25em;
+  font-size: 0.8em;
+}
+.su-week li > span {
+  opacity: 0.55;
+}
+.su-week li.today > span {
+  opacity: 1;
+  color: #ffc46b;
+  font-weight: bold;
+}
+.su-week i {
+  display: grid;
+  place-items: center;
+  width: 2.1em;
+  height: 2.1em;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  font-style: normal;
+  font-weight: bold;
+  color: #3a1a00;
+  transition: background 0.2s;
+}
+.su-week li.done i {
+  border: none;
+  background: linear-gradient(180deg, #ffc46b, #ff8a3d);
+  box-shadow: 0 2px 0 #b9541a;
+}
+.su-week li.today i {
+  border: 2px dashed #ffc46b;
+}
+.streakup.lit .su-week li.today i {
+  border: none;
+  background: linear-gradient(180deg, #ffd27a, #ff7a2e);
+  box-shadow:
+    0 2px 0 #b9541a,
+    0 0 0 0.25em rgba(255, 150, 60, 0.25);
+  animation: suPop 0.5s cubic-bezier(0.3, 1.8, 0.5, 1) both;
+}
+.gold .streakup.lit .su-week li.today i {
+  background: linear-gradient(180deg, #ffe89a, #ffb92e);
+}
+@keyframes suPop {
+  0% {
+    transform: scale(0.6);
+  }
+  60% {
+    transform: scale(1.25);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.su-msg {
+  margin: 0.9em 0 0;
+  font-size: 0.92em;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.su-ok {
+  display: block;
+  width: 100%;
+  margin-top: 1.1em;
+  min-height: 3em;
+  border: none;
+  border-radius: 0.9em;
+  background: linear-gradient(180deg, #ffb259, #ff8a3d);
+  box-shadow: 0 0.3em 0 #b9541a;
+  color: #2a1200;
+  font: inherit;
+  font-size: 1.05em;
+  font-weight: bold;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition:
+    transform 0.08s,
+    box-shadow 0.08s;
+}
+.gold .su-ok {
+  background: linear-gradient(180deg, #ffe08a, #ffbf3d);
+  box-shadow: 0 0.3em 0 #a8741a;
+}
+.su-ok:active {
+  transform: translateY(0.25em);
+  box-shadow: 0 0.05em 0 #b9541a;
+}
+.su-ok:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .streakup-layer,
+  .streakup,
+  .su-flame,
+  .streakup.lit .su-flame,
+  .streakup.lit .su-week li.today i {
+    animation: none !important;
+  }
+  .su-roll {
+    transition: none;
+  }
+}
