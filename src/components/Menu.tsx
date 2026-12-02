@@ -22,6 +22,7 @@ import { PLAYER_SPEC, mapName } from '../data/maps'
 import { Portrait } from './Portrait'
 import { chapterOf } from './AreaBanner'
 import { getStreak } from '../game/streak'
+import { DailyCard } from './DailyCard'
 import { FREE_CHAPTERS, openUnlock, useUnlockScreen, useUnlocked } from '../game/store'
 import { jingle, setVolume, sfx, useVolume, type Volume } from '../game/sound'
 
@@ -368,6 +369,7 @@ export function Menu({ gs, setGs, onSave, onClose, onReview, onTravel, onTitle }
           </div>
         )}
         <MenuStatus gs={gs} />
+        {phone && <DailyCard compact />}
         <div className={`menu-grid ${keyed || inputMode === 'keyboard' ? 'ring' : ''}`} role="menu">
           {rows.map((row, r) => (
             <div key={r} style={{ animationDelay: `${r * 40}ms` }} className={`mg-row ${r === rows.length - 1 ? 'close' : CMDS[row[0]] && MAIN_CMDS.includes(CMDS[row[0]]) ? 'main' : 'sub'}`}>
@@ -402,6 +404,13 @@ export function Menu({ gs, setGs, onSave, onClose, onReview, onTravel, onTitle }
           ))}
         </div>
       </div>
+      {/* PC：何も 開いて いない ときは 右の あいた 所に 今日の ミッション */}
+      {!open && !phone && (
+        <div className="win menu-panel daily-panel">
+          <DailyCard />
+          <p className="dp-note">{tr('戦闘・依頼・ふくしゅうの どれでも 進むよ。日付が 変わると 新しい ミッションに。', 'Battles, requests and review all count. New missions arrive each day.')}</p>
+        </div>
+      )}
       {open && (
         <div className={`win menu-panel ${open === 'そうび' || open === 'どうぐ' || open === 'つよさ' || open === '設定' ? 'tall' : ''} ${open === 'スキル' ? 'is-book' : ''}`}>
           {open === 'つよさ' && (

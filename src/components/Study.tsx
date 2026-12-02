@@ -7,6 +7,8 @@ import { useInputMode } from '../game/inputMode'
 import { judgeFormula } from '../game/judge'
 import { getWeak, markWeak } from '../game/weak'
 import { getStreak, recordStudy, type StreakInfo } from '../game/streak'
+import { dailyProgress } from '../game/daily'
+import { DailyCard } from './DailyCard'
 import { getBests, recordBest } from '../game/studyBest'
 import { chapterAllowed, openUnlock, useUnlockScreen, useUnlocked } from '../game/store'
 import { FormulaQuestion } from './FormulaQuestion'
@@ -96,6 +98,7 @@ export function Study({ gs, fromTitle, onClose }: Props) {
     setWeakState(getWeak())
     setElapsed(Date.now() - startAt.current)
     setStreak(recordStudy())
+    dailyProgress('finish')
     if (course?.id) recordBest(course.id, res.filter((r) => r.ok).length, res.length)
     setView('result')
     if (res.every((r) => r.ok)) jingle('clear')
@@ -129,6 +132,11 @@ export function Study({ gs, fromTitle, onClose }: Props) {
           onAnswer={(r) => {
             const res = [...results, r]
             setResults(res)
+            if (r.ok) {
+              // 今日の ミッション：正解の 数と れんぞく正解
+              dailyProgress('answer')
+              dailyProgress('combo', res.length - 1 - res.map((x) => x.ok).lastIndexOf(false))
+            }
             if (idx + 1 < items.length) setIdx(idx + 1)
             else finish(res)
           }}
@@ -285,6 +293,7 @@ function CourseMenu({
         )}
       </header>
       <StreakCard info={streakInfo} />
+      <DailyCard />
 
       <div className="sc-feature">
         <button key={opts[0].id} {...props(opts[0], 'feat weak', n++)}>
