@@ -1,6 +1,7 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import { SONGS, type Song, type SongName, type Voice, type Wave } from '../data/music'
 import { isNative } from './native'
+import { haptic, type Feel } from './haptics'
 
 /**
  * BGM と 効果音（Web Audio で その場で 合成する。音声ファイルは 使わない）。
@@ -359,6 +360,12 @@ export function useBgm(name: SongName | null | undefined) {
  * それ以外は BGM を 小さくして 流し、終わったら 元に もどす。
  */
 export function jingle(name: SongName, opt: { stop?: boolean; delay?: number } = {}) {
+  const feel = JINGLE_FEEL[name]
+  if (feel) {
+    // 音が 出せない・消している ときも 手ごたえは 返す（遅らせて 鳴らす 曲は その 時間に 合わせる）
+    if (opt.delay) setTimeout(() => haptic(feel), opt.delay * 1000)
+    else haptic(feel)
+  }
   if (!ctx || !enabled || ctx.state !== 'running') return
   const at = ctx.currentTime + 0.05 + (opt.delay ?? 0)
   const { total } = load(name)
@@ -490,6 +497,37 @@ const SFX = {
   white: () => [72, 76, 79, 84, 88].forEach((m, i) => tone({ f: freq(m), t: i * 0.08, dur: 1.6, vol: 0.06, wave: 'sine' })),
 }
 export type SfxName = keyof typeof SFX
+
+/** 効果音ごとの 触覚（haptics.ts）。音と 同じ 瞬間に ふるえる。null は ふるえない（キーの カーソル移動など） */
+const SFX_FEEL: Record<SfxName, Feel | null> = {
+  select: 'tap',
+  cursor: null,
+  blip: 'tap',
+  cancel: 'tap',
+  coin: 'soft',
+  door: 'soft',
+  encounter: 'heavy',
+  correct: 'success',
+  wrong: 'error',
+  hit: 'medium',
+  crit: 'heavy',
+  quick: 'soft',
+  enemyAttack: 'soft',
+  hurt: 'heavy',
+  guard: 'soft',
+  defeat: 'medium',
+  flee: 'soft',
+  heal: 'soft',
+  magic: 'soft',
+  rumble: 'rumble',
+  barrier: 'medium',
+  chest: 'medium',
+  glitch: 'warning',
+  storm: 'rumble',
+  white: null,
+}
+/** ジングルの 触覚 */
+const JINGLE_FEEL: Partial<Record<SongName, Feel>> = { levelup: 'success', item: 'success', victory: 'success', clear: 'success', lose: 'error' }
 export const SFX_NAMES = Object.keys(SFX) as SfxName[]
 
 /** sfxNow で 先に 鳴らした 音と その 時刻 */
@@ -502,6 +540,9 @@ export function sfx(name: SfxName) {
     delete early[name]
     if (performance.now() - t < 1500) return
   }
+  // 手ごたえは 音の 設定や 音が 出せるか に かかわらず 返す（消音で 遊ぶ 人にも 伝わる）
+  const feel = SFX_FEEL[name]
+  if (feel) haptic(feel)
   if (!ctx || !enabled || ctx.state !== 'running') return
   SFX[name]()
 }
