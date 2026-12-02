@@ -292,113 +292,119 @@ function CourseMenu({
           </div>
         )}
       </header>
-      <StreakCard info={streakInfo} />
-      <DailyCard />
-
-      <div className="sc-feature">
-        <button key={opts[0].id} {...props(opts[0], 'feat weak', n++)}>
-          <span className="sc-icon">🎯</span>
-          <span className="sc-body">
-            <b>{tr('苦手克服', 'Weak Spots')}</b>
-            <small>
-              {weak.length
-                ? tr(`まちがえた ${weak.length}問と 類題で 10問`, `${weak.length} missed + similar, 10 Qs`)
-                : tr('まちがえた 問題は まだ ない', 'No missed questions yet')}
-            </small>
-          </span>
-          {weak.length > 0 && <span className="sc-count">{weak.length}</span>}
-        </button>
-        <button key={opts[1].id} {...props(opts[1], 'feat all', n++)}>
-          <span className="sc-icon">📚</span>
-          <span className="sc-body">
-            <b>{tr('全章まとめ', 'All Chapters')}</b>
-            <small>
-              {openChs.length > 1
-                ? tr(`${chapterTag(openChs[0])}〜${chapterTag(openChs[openChs.length - 1])}から 10問`, `10 Qs from ${chapterTag(openChs[0])}–${openChs[openChs.length - 1].no}`)
-                : tr('第1章から 10問', '10 Qs from Chapter 1')}
-            </small>
-          </span>
-          {bestPill('all')}
-        </button>
-      </div>
-      <p className="study-help">
-        {tr(
-          '時間制限は ない。まちがえた 問題は「苦手」に 記録され、正解すると 消える。',
-          'No time limit. Missed questions are saved as weak spots and cleared when you get them right.',
-        )}
-      </p>
-
-      <h3 className="sc-sep">
-        {tr('章を えらんで 復習', 'Review by chapter')}
-        <small>{tr('各5問', '5 Qs each')}</small>
-      </h3>
-      <div className="sc-list">
-        {rows.map(({ ch, open, locked, p }) => {
-          const style = { '--h': CH_HUES[ch.no - 1], '--i': n } as CSSProperties
-          const badge = ch.no === 8 ? '⚑' : ch.no
-          if (!open)
-            return (
-              <div key={ch.no} className="sc-card ch unknown" style={style} aria-disabled="true">
-                <span className="sc-badge">？</span>
-                <span className="sc-body">
-                  <b>
-                    {chapterTag(ch)}
-                    {tr('　？？？', ': ???')}
-                  </b>
-                  <small>{tr('まだ たどりついていない', "You haven't reached this yet")}</small>
-                </span>
-              </div>
-            )
-          const o = opts.find((x) => x.id === `ch${ch.no}`)!
-          if (locked)
-            return (
-              <button key={o.id} {...props(o, 'ch paywall', n++)} style={style}>
-                <span className="sc-badge">🔒</span>
-                <span className="sc-body">
-                  <b>
-                    {chapterTag(ch)}
-                    {tr('　', ': ')}
-                    {chapterShort(ch)}
-                  </b>
-                  <small>{chapterTopic(ch)}</small>
-                  <span className="sc-unlock">
-                    {isNative ? tr('全章解放で 遊べる', 'Play with Unlock All Chapters') : tr('iPhone アプリ版で 遊べる', 'Play in the iPhone app')}
-                  </span>
-                </span>
-              </button>
-            )
-          const pct = p ? percent([p]) : null
-          return (
-            <button key={o.id} {...props(o, `ch ${pct === 100 ? 'done' : ''}`, n++)} style={style}>
-              <span className="sc-badge" style={pct !== null ? ({ '--p': pct } as CSSProperties) : undefined}>
-                <em>{badge}</em>
-              </span>
+      {/* PC は 右に 連続日数と 今日の ミッションの 列（Duolingo の Web 版の ように）、左に コース。スマホは 上から 順に 並ぶ */}
+      <div className="sc-cols">
+        <aside className="sc-aside" aria-label={tr('記録と 今日の ミッション', 'Streak and daily missions')}>
+          <StreakCard info={streakInfo} />
+          <DailyCard />
+        </aside>
+        <div className="sc-main">
+          <div className="sc-feature">
+            <button key={opts[0].id} {...props(opts[0], 'feat weak', n++)}>
+              <span className="sc-icon">🎯</span>
               <span className="sc-body">
-                <b>
-                  {chapterTag(ch)}
-                  {tr('　', ': ')}
-                  {chapterShort(ch)}
-                </b>
-                <small>{chapterTopic(ch)}</small>
-                {p && (
-                  <span className="sc-counts">
-                    {LABELS.map(([k, label]) => (
-                      <span key={k} className={p[k][0] === p[k][1] ? 'full' : ''}>
-                        {label()} {p[k][0]}/{p[k][1]}
-                      </span>
-                    ))}
-                  </span>
-                )}
+                <b>{tr('苦手克服', 'Weak Spots')}</b>
+                <small>
+                  {weak.length
+                    ? tr(`まちがえた ${weak.length}問と 類題で 10問`, `${weak.length} missed + similar, 10 Qs`)
+                    : tr('まちがえた 問題は まだ ない', 'No missed questions yet')}
+                </small>
               </span>
-              <span className="sc-side">
-                {bestPill(o.id)}
-                {pct !== null && <span className="sc-pct">{pct}%</span>}
-              </span>
+              {weak.length > 0 && <span className="sc-count">{weak.length}</span>}
             </button>
-          )
-        })}
+            <button key={opts[1].id} {...props(opts[1], 'feat all', n++)}>
+              <span className="sc-icon">📚</span>
+              <span className="sc-body">
+                <b>{tr('全章まとめ', 'All Chapters')}</b>
+                <small>
+                  {openChs.length > 1
+                    ? tr(`${chapterTag(openChs[0])}〜${chapterTag(openChs[openChs.length - 1])}から 10問`, `10 Qs from ${chapterTag(openChs[0])}–${openChs[openChs.length - 1].no}`)
+                    : tr('第1章から 10問', '10 Qs from Chapter 1')}
+                </small>
+              </span>
+              {bestPill('all')}
+            </button>
+          </div>
+          <p className="study-help">
+            {tr(
+              '時間制限は ない。まちがえた 問題は「苦手」に 記録され、正解すると 消える。',
+              'No time limit. Missed questions are saved as weak spots and cleared when you get them right.',
+            )}
+          </p>
+
+          <h3 className="sc-sep">
+            {tr('章を えらんで 復習', 'Review by chapter')}
+            <small>{tr('各5問', '5 Qs each')}</small>
+          </h3>
+          <div className="sc-list">
+            {rows.map(({ ch, open, locked, p }) => {
+              const style = { '--h': CH_HUES[ch.no - 1], '--i': n } as CSSProperties
+              const badge = ch.no === 8 ? '⚑' : ch.no
+              if (!open)
+                return (
+                  <div key={ch.no} className="sc-card ch unknown" style={style} aria-disabled="true">
+                    <span className="sc-badge">？</span>
+                    <span className="sc-body">
+                      <b>
+                        {chapterTag(ch)}
+                        {tr('　？？？', ': ???')}
+                      </b>
+                      <small>{tr('まだ たどりついていない', "You haven't reached this yet")}</small>
+                    </span>
+                  </div>
+                )
+              const o = opts.find((x) => x.id === `ch${ch.no}`)!
+              if (locked)
+                return (
+                  <button key={o.id} {...props(o, 'ch paywall', n++)} style={style}>
+                    <span className="sc-badge">🔒</span>
+                    <span className="sc-body">
+                      <b>
+                        {chapterTag(ch)}
+                        {tr('　', ': ')}
+                        {chapterShort(ch)}
+                      </b>
+                      <small>{chapterTopic(ch)}</small>
+                      <span className="sc-unlock">
+                        {isNative ? tr('全章解放で 遊べる', 'Play with Unlock All Chapters') : tr('iPhone アプリ版で 遊べる', 'Play in the iPhone app')}
+                      </span>
+                    </span>
+                  </button>
+                )
+              const pct = p ? percent([p]) : null
+              return (
+                <button key={o.id} {...props(o, `ch ${pct === 100 ? 'done' : ''}`, n++)} style={style}>
+                  <span className="sc-badge" style={pct !== null ? ({ '--p': pct } as CSSProperties) : undefined}>
+                    <em>{badge}</em>
+                  </span>
+                  <span className="sc-body">
+                    <b>
+                      {chapterTag(ch)}
+                      {tr('　', ': ')}
+                      {chapterShort(ch)}
+                    </b>
+                    <small>{chapterTopic(ch)}</small>
+                    {p && (
+                      <span className="sc-counts">
+                        {LABELS.map(([k, label]) => (
+                          <span key={k} className={p[k][0] === p[k][1] ? 'full' : ''}>
+                            {label()} {p[k][0]}/{p[k][1]}
+                          </span>
+                        ))}
+                      </span>
+                    )}
+                  </span>
+                  <span className="sc-side">
+                    {bestPill(o.id)}
+                    {pct !== null && <span className="sc-pct">{pct}%</span>}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+          <button key={opts[opts.length - 1].id} {...props(opts[opts.length - 1], 'close', n++)}>{fromTitle ? tr('タイトルに もどる', 'Back to title') : tr('とじる', 'Close')}</button>
+        </div>
       </div>
-      <button key={opts[opts.length - 1].id} {...props(opts[opts.length - 1], 'close', n++)}>{fromTitle ? tr('タイトルに もどる', 'Back to title') : tr('とじる', 'Close')}</button>
     </div>
   )
 }

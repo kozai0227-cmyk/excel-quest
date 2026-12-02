@@ -8555,6 +8555,71 @@ kbd {
 .sc-page .streak-card {
   margin-top: 0.3em;
 }
+/*
+ * PC：2段組。左に コース（苦手克服・全章まとめ・章の 一覧）、右に 連続日数と 今日の ミッションの 列。
+ * 右の 列は 見出しの 下に はりつき、章の 一覧を スクロールしても 見えた まま（Duolingo の Web 版の 右の 列の ように）。
+ * スマホは これまで どおり 上から 順に 1列。
+ */
+.app:not(.phone) .sc-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 35%;
+  align-items: start;
+  gap: 0 1.1em;
+}
+.app:not(.phone) .sc-main {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+}
+.app:not(.phone) .sc-aside {
+  grid-column: 2;
+  grid-row: 1;
+  position: sticky;
+  top: 3.6em;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8em;
+  padding-bottom: 1em;
+  font-size: 0.9em;
+}
+.app:not(.phone) .sc-aside > * {
+  margin: 0;
+}
+.app:not(.phone) .sc-aside > :first-child {
+  margin-top: 1em;
+}
+/* 細い 列なので 連続日数は 上に 炎と 日数、下に 1週間の 丸を 横いっぱいに */
+.app:not(.phone) .sc-aside .streak-card {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.7em;
+  padding: 0.8em 0.9em 0.85em;
+}
+.app:not(.phone) .sc-aside .streak-main {
+  flex: none;
+}
+.app:not(.phone) .sc-aside .streak-week {
+  justify-content: space-between;
+}
+/* 右の 列の 幅では「あと ◯時間」が はみ出すので 見出しを 折り返せる ように */
+.app:not(.phone) .sc-aside .dc-head {
+  flex-wrap: wrap;
+  row-gap: 0.2em;
+}
+.app:not(.phone) .sc-aside .streak-msg {
+  font-size: 0.84em;
+}
+/* 左の 列の 2枚（苦手克服・全章まとめ）は スマホと 同じく 上に アイコン、下に 文字 */
+.app:not(.phone) .sc-main .sc-card.feat {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.45em;
+  padding: 0.85em 0.9em 0.8em;
+}
+.app:not(.phone) .sc-aside .streak-week i {
+  width: 1.75em;
+  height: 1.75em;
+}
 
 .sc-card {
   position: relative;
