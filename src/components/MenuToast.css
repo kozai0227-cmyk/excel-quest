@@ -1,0 +1,213 @@
+/*
+ * メニューの 知らせ（セーブ・入力方式の 切りかえ など）：
+ * 白枠の 会話窓では なく、iOS の 通知の ような 角の 丸い ガラスの 札が すっと 出て 消える。
+ * PC は 右の あいた 所の 下、スマホは 画面の 上（メニューの シートに かぶらない）。
+ */
+.menu-toast {
+  position: absolute;
+  z-index: 30;
+  bottom: 4%;
+  left: 64.5%;
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+  width: max-content;
+  max-width: 60%;
+  padding: 0.6em 1.15em 0.6em 0.65em;
+  border-radius: 999px;
+  font-size: 2.1cqw;
+  line-height: 1.3;
+  color: #fff;
+  text-align: left;
+  white-space: normal;
+  background: linear-gradient(rgba(30, 42, 70, 0.95), rgba(14, 20, 38, 0.97));
+  box-shadow:
+    0 0 0 0.12cqw rgba(255, 255, 255, 0.18),
+    0 0.8cqw 2.4cqw rgba(0, 0, 0, 0.55);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+  transform: translateX(-50%);
+  animation: mtIn 0.48s cubic-bezier(0.2, 1.3, 0.4, 1) both;
+  -webkit-tap-highlight-color: transparent;
+}
+.menu-toast.save {
+  box-shadow:
+    0 0 0 0.12cqw rgba(110, 230, 150, 0.55),
+    0 0 2.2cqw rgba(60, 200, 110, 0.25),
+    0 0.8cqw 2.4cqw rgba(0, 0, 0, 0.55);
+}
+.menu-toast.info {
+  border-radius: 1.1em;
+}
+.menu-toast.out {
+  animation: mtOut 0.3s ease-in both;
+}
+@keyframes mtIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 60%) scale(0.9);
+  }
+}
+@keyframes mtOut {
+  to {
+    opacity: 0;
+    transform: translate(-50%, 40%) scale(0.94);
+  }
+}
+
+/* 左の 丸：セーブは 緑に チェック、ほかは 絵 */
+.mt-badge {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.1em;
+  height: 2.1em;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #4a7fc0, #1d3560);
+  box-shadow: inset 0 0 0 0.1em rgba(255, 255, 255, 0.3);
+  animation: mtBadge 0.55s 0.08s cubic-bezier(0.3, 1.8, 0.5, 1) both;
+}
+.menu-toast.save .mt-badge {
+  background: radial-gradient(circle at 50% 35%, #6ee89a, #23a456);
+  box-shadow:
+    inset 0 0 0 0.1em rgba(255, 255, 255, 0.4),
+    0 0.12em 0.4em rgba(20, 120, 60, 0.5);
+}
+@keyframes mtBadge {
+  from {
+    transform: scale(0.3);
+  }
+}
+.mt-ico {
+  font-size: 1.1em;
+  line-height: 1;
+}
+.mt-check {
+  width: 1.35em;
+  height: 1.35em;
+  overflow: visible;
+}
+.mt-check path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 20;
+  stroke-dashoffset: 20;
+  filter: drop-shadow(0 1px 0 rgba(0, 80, 30, 0.45));
+  animation: mtDraw 0.36s 0.32s cubic-bezier(0.5, 0, 0.3, 1) forwards;
+}
+@keyframes mtDraw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+/* チェックが 描けた ところで 緑の 波紋が 1回 広がる */
+.mt-ripple {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 0.16em rgba(120, 240, 160, 0.85);
+  opacity: 0;
+  animation: mtRipple 0.7s 0.6s ease-out;
+}
+@keyframes mtRipple {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+
+.mt-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12em;
+  min-width: 0;
+}
+.mt-text b {
+  font-size: 1em;
+  font-weight: bold;
+}
+.menu-toast.info .mt-text b {
+  font-size: 0.9em;
+  font-weight: normal;
+  line-height: 1.45;
+}
+.mt-text small {
+  font-size: 0.78em;
+  color: rgba(255, 255, 255, 0.62);
+  font-variant-numeric: tabular-nums;
+}
+
+/* セーブの タイル：保存した 直後は 絵が 緑の ✓ に 変わる */
+.mg-tile .mg-icon.saved {
+  animation: mtTile 0.45s cubic-bezier(0.3, 1.8, 0.5, 1) both;
+  color: #6ee89a;
+  font-weight: bold;
+  text-shadow: 0 0 0.4em rgba(110, 232, 154, 0.6);
+}
+@keyframes mtTile {
+  from {
+    transform: scale(0.4);
+  }
+}
+
+/* スマホ：画面の 上の まん中（下は メニューの シート） */
+.phone .menu-toast {
+  top: calc(12px + env(safe-area-inset-top, 0px));
+  bottom: auto;
+  left: 50%;
+  max-width: calc(100% - 32px);
+  padding: 9px 18px 9px 9px;
+  font-size: 15px;
+  gap: 11px;
+}
+.phone .menu-toast.info {
+  border-radius: 20px;
+}
+.phone .menu-toast .mt-badge {
+  width: 34px;
+  height: 34px;
+}
+.phone .menu-toast .mt-text small {
+  font-size: 12.5px;
+}
+@keyframes mtInTop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -80%) scale(0.9);
+  }
+}
+@keyframes mtOutTop {
+  to {
+    opacity: 0;
+    transform: translate(-50%, -70%) scale(0.94);
+  }
+}
+.phone .menu-toast {
+  animation-name: mtInTop;
+}
+.phone .menu-toast.out {
+  animation-name: mtOutTop;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-toast,
+  .menu-toast.out,
+  .mt-badge,
+  .mt-ripple,
+  .mg-tile .mg-icon.saved {
+    animation: none;
+  }
+  .mt-check path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
