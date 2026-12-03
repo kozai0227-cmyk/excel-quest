@@ -41,6 +41,7 @@ import { isNative } from './game/native'
 import { EncounterWipe, type EncounterKind } from './components/SceneFx'
 import { recordPlay, type StreakInfo } from './game/streak'
 import { StreakUp, fakeStreak } from './components/StreakUp'
+import { TownClear, type TownClearReq } from './components/TownClear'
 import { dailyProgress, type DailyEvent } from './game/daily'
 import { DailyToast } from './components/DailyCard'
 import { askReviewAfter, isUnlocked, openUnlock, useUnlockScreen, useUnlocked } from './game/store'
@@ -71,6 +72,22 @@ const STEP: Record<Dir, [number, number]> = { up: [0, -1], down: [0, 1], left: [
 const BACK: Record<Dir, Dir> = { up: 'down', down: 'up', left: 'right', right: 'left' }
 const DEV_URL = !isNative && (import.meta.env.DEV || ['localhost', '127.0.0.1'].includes(location.hostname))
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
+
+/** 町の 悩みを すべて 解いた ときに 開く 場所と、そこに いる ボス（町の 達成カードに 出す） */
+const barrierHint = (town: string) => {
+  const hints: Record<string, () => string> = {
+    celuno: () => tr('（北のどうくつに 入れるように なった。奥には 散らかりセルイムが いるらしい）', '(You can now enter the northern cave. Messy Cellime is said to lurk deep inside.)'),
+    calculet: () => tr('（北の塔に 入れるように なった。最上階に 手計算ゴーレムが いるらしい）', '(You can now enter the northern tower. The Hand-Calc Golem is said to be on the top floor.)'),
+    sansho: () => tr('（北の 鏡の神殿に 入れるように なった。最奥に ズレズレ・ミラージュが いるらしい）', '(You can now enter the Mirror Temple to the north. The Shifty Mirage is said to wait in its deepest hall.)'),
+    lookup: () => tr('（城門の 結界が とけ、大書庫に 入れるように なった。最奥に ミツカラーヌが いるらしい）', '(The barrier at the castle gate has lifted, and you can enter the Great Library. Notfoundra is said to wait in its depths.)'),
+    pivoria: () => tr('（王宮の 結界が とけ、宝物庫に 入れるように なった。最奥に バラバランが いるらしい）', '(The barrier around the palace has lifted, and you can enter the treasury. Scatteron is said to wait in its depths.)'),
+    textria: () => tr('（印刷所の 結界が とけ、中に 入れるように なった。奥の間に モジバケーラが いるらしい）', '(The barrier around the print shop has lifted, and you can go inside. Mojibakera is said to wait in the back room.)'),
+    koyomi: () => tr('（時計塔の 結界が とけ、中に 入れるように なった。最上階に シメキリスが いるらしい）', '(The barrier around the clock tower has lifted, and you can go inside. Deadlinus is said to wait on the top floor.)'),
+    hope: () => tr('（城門の 結界が とけ、魔王城に 入れるように なった。玉座の間に 魔王レフエラーが いるらしい）', "(The castle gate's barrier has lifted, and you can enter the Demon Lord's castle. Demon Lord Referror is said to wait in the throne room.)"),
+    ifport: () => tr('（桟橋の 結界が とけ、幽霊船に 乗りこめるように なった。船長室に モシナラバが いるらしい）', "(The barrier on the pier has lifted, and you can board the ghost ship. Captain Whatif is said to wait in the captain's cabin.)"),
+  }
+  return hints[town]?.() ?? ''
+}
 
 export default function App() {
   const [scene, setScene] = useState<Scene>('title')
@@ -104,6 +121,8 @@ export default function App() {
   const [busy, setBusy] = useState(false)
   /** その日 はじめて 遊んで 連続記録が のびた（フィールドに もどって 会話が 終わったら 祝う） */
   const [streakUp, setStreakUp] = useState<StreakInfo | null>(null)
+  /** 町の 悩みを すべて 解いた ときの 達成カード */
+  const [townClear, setTownClear] = useState<TownClearReq | null>(null)
   /** 冒険で 1日を 数える。のびた ときだけ 祝う 画面を 予約する */
   const countDay = () => {
     const r = recordPlay()
@@ -231,7 +250,7 @@ export default function App() {
     showBanner(g.mapId)
   }
 
-  // 開発用：&daily=できごと / ?quest=ID / ?boss=ID（&scene=背景） / ?prologue / ?at=マップ,x,y（&first） / ?ending=章 / ?chest=どうぐ・装備ID・金額 / ?gate=ボスID（&hp=） / ?puzzle=石版ID（&solved=） / ?inn=HP,所持金 ／ &skills=覚えた技ID,…
+  // 開発用：&daily=できごと / ?townclear=町ID / ?quest=ID / ?boss=ID（&scene=背景） / ?prologue / ?at=マップ,x,y（&first） / ?ending=章 / ?chest=どうぐ・装備ID・金額 / ?gate=ボスID（&hp=） / ?puzzle=石版ID（&solved=） / ?inn=HP,所持金 ／ &skills=覚えた技ID,…
   useEffect(() => {
     if (!DEV_URL) return
     const p = new URLSearchParams(location.search)
@@ -265,6 +284,14 @@ export default function App() {
       const g = { ...test, mapId: 'cave', x: 14, y: 21, dir: 'up' as const, gear: loot.equip ? [...test.gear, loot.equip] : test.gear, gold: test.gold + (loot.gold ?? 0), items: loot.item ? { ...test.items, [loot.item]: test.items[loot.item] + 1 } : test.items }
       startGame(g, 'field')
       setTimeout(() => setChest({ ...loot, close: () => setChest(null) }), 300)
+      return
+    }
+    const tc = p.get('townclear')
+    if (tc && CHAPTERS.some((c) => c.towns.includes(tc))) {
+      // 町の 達成カードだけを 見る（?townclear=町ID）
+      const solved = townQuests(tc).map((q) => q.id)
+      startGame({ ...test, solved, mapId: tc, x: MAPS[tc].spawn.x, y: MAPS[tc].spawn.y, dir: 'down' }, 'field')
+      setTimeout(() => setTownClear({ town: tc, hint: barrierHint(tc), close: () => setTownClear(null) }), 300)
       return
     }
     const pz = p.get('puzzle')
@@ -1049,28 +1076,19 @@ export default function App() {
     run(async () => {
       await talk(q.npc, questLines(q, g2.solved).thanks)
       if (lv.length) await talk(undefined, lv)
-      if (allDone)
-        await talk(undefined, [
-          tr(`${MAPS[q.town].name}の 悩みを すべて 解決した！`, `You solved every request in ${mapName(q.town).split(',')[0]}!`),
-          tr('どこか遠くで、結界が とける音が した……！', 'Somewhere far away, you heard the sound of a barrier lifting...!'),
-          q.town === 'celuno'
-            ? tr('（北のどうくつに 入れるように なった。奥には 散らかりセルイムが いるらしい）', '(You can now enter the northern cave. Messy Cellime is said to lurk deep inside.)')
-            : q.town === 'calculet'
-              ? tr('（北の塔に 入れるように なった。最上階に 手計算ゴーレムが いるらしい）', '(You can now enter the northern tower. The Hand-Calc Golem is said to be on the top floor.)')
-              : q.town === 'sansho'
-                ? tr('（北の 鏡の神殿に 入れるように なった。最奥に ズレズレ・ミラージュが いるらしい）', '(You can now enter the Mirror Temple to the north. The Shifty Mirage is said to wait in its deepest hall.)')
-                : q.town === 'lookup'
-                  ? tr('（城門の 結界が とけ、大書庫に 入れるように なった。最奥に ミツカラーヌが いるらしい）', '(The barrier at the castle gate has lifted, and you can enter the Great Library. Notfoundra is said to wait in its depths.)')
-                  : q.town === 'pivoria'
-                    ? tr('（王宮の 結界が とけ、宝物庫に 入れるように なった。最奥に バラバランが いるらしい）', '(The barrier around the palace has lifted, and you can enter the treasury. Scatteron is said to wait in its depths.)')
-                    : q.town === 'textria'
-                      ? tr('（印刷所の 結界が とけ、中に 入れるように なった。奥の間に モジバケーラが いるらしい）', '(The barrier around the print shop has lifted, and you can go inside. Mojibakera is said to wait in the back room.)')
-                      : q.town === 'koyomi'
-                        ? tr('（時計塔の 結界が とけ、中に 入れるように なった。最上階に シメキリスが いるらしい）', '(The barrier around the clock tower has lifted, and you can go inside. Deadlinus is said to wait on the top floor.)')
-                      : q.town === 'hope'
-                        ? tr('（城門の 結界が とけ、魔王城に 入れるように なった。玉座の間に 魔王レフエラーが いるらしい）', "(The castle gate's barrier has lifted, and you can enter the Demon Lord's castle. Demon Lord Referror is said to wait in the throne room.)")
-                  : tr('（桟橋の 結界が とけ、幽霊船に 乗りこめるように なった。船長室に モシナラバが いるらしい）', "(The barrier on the pier has lifted, and you can board the ghost ship. Captain Whatif is said to wait in the captain's cabin.)"),
-        ])
+      if (allDone) {
+        // 町の 悩みを ぜんぶ 解いた：スタンプが そろって 結界が とける 達成カードで 祝い、次の 行き先を 見せる
+        await new Promise<void>((resolve) =>
+          setTownClear({
+            town: q.town,
+            hint: barrierHint(q.town),
+            close: () => {
+              setTownClear(null)
+              resolve()
+            },
+          }),
+        )
+      }
       save()
     })
   }
@@ -1377,8 +1395,8 @@ export default function App() {
                 : 'field'
   useBgm(/gallery|soundtest|mapview/.test(location.search) ? null : music)
   // 連続記録の 祝い：フィールドで 会話・メニュー・お店などが 何も 開いていない ときに 出す
-  const showStreakUp = !!streakUp && scene === 'field' && !dialog && !menu && !review && !travel && !busy && !flash && !unlockOpen && !guide && !shop && !chest && !gate && !puzzleGate && !inn
-  const paused = scene !== 'field' || !!dialog || menu || review || travel || busy || !!flash || unlockOpen || !!guide || showStreakUp
+  const showStreakUp = !!streakUp && scene === 'field' && !dialog && !menu && !review && !travel && !busy && !flash && !unlockOpen && !guide && !shop && !chest && !gate && !puzzleGate && !inn && !townClear
+  const paused = scene !== 'field' || !!dialog || menu || review || travel || busy || !!flash || unlockOpen || !!guide || showStreakUp || !!townClear
   const pausedRef = useRef(paused)
   pausedRef.current = paused
 
@@ -1583,6 +1601,7 @@ export default function App() {
           />
         )}
         {unlockOpen && <Unlock />}
+        {townClear && <TownClear req={townClear} />}
         {showStreakUp && <StreakUp info={streakUp!} onClose={() => setStreakUp(null)} />}
         <DailyToast />
         {/* key は 会話窓（dlg-）と かぶらない ように 名前を つける（同じ 数字だと 古い 会話窓が 消えずに 残る） */}
