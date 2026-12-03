@@ -836,30 +836,51 @@ export function Battle({ bossId, tutorial, rematch, strike, scene = 'boss', gs, 
 }
 
 /**
- * 残り時間の バー。縮む 動きは CSS に まかせ、色が 変わる 2回だけ 描きなおす
- * （以前は 0.1秒ごとに 戦闘画面 全体を 描きなおしていた）
+ * 残り時間の バーと 秒の 時計。縮む 動きは CSS に まかせ、描きなおすのは
+ * 秒の 数字が 変わる ときと 色が 変わる ときだけ（この 部品の 中だけ）
  */
 function TimerBar({ start, deadline, mode, showQuick }: { start: number; deadline: number; mode: string; showQuick: boolean }) {
   const limit = Math.max(1, deadline - start)
   // 表示した 時点で もう 進んでいる 分（途中から 縮みはじめる）
   const [elapsed] = useState(() => Math.max(0, Date.now() - start))
+  const stageAt = (t: number) => (t >= limit * 0.8 ? 2 : t >= limit * QUICK ? 1 : 0)
+  const secsAt = (t: number) => Math.max(0, Math.ceil((limit - t) / 1000))
   /** 0：即答ボーナスの 間　1：ふつう　2：残りわずか */
-  const [stage, setStage] = useState(() => (elapsed >= limit * 0.8 ? 2 : elapsed >= limit * QUICK ? 1 : 0))
+  const [stage, setStage] = useState(() => stageAt(elapsed))
+  const [secs, setSecs] = useState(() => secsAt(elapsed))
   useEffect(() => {
-    const at = (ratio: number) => Math.max(0, start + limit * ratio - Date.now())
-    const a = setTimeout(() => setStage((v) => Math.max(v, 1)), at(QUICK))
-    const b = setTimeout(() => setStage(2), at(0.8))
-    return () => {
-      clearTimeout(a)
-      clearTimeout(b)
+    const tick = () => {
+      const t = Date.now() - start
+      setStage((v) => Math.max(v, stageAt(t)))
+      setSecs(secsAt(t))
     }
+    const id = setInterval(tick, 200)
+    return () => clearInterval(id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [start, limit])
   const quickZone = showQuick && stage === 0
+  const tone = quickZone ? 'quick' : stage === 2 ? 'danger' : mode === 'defense' ? 'guard' : 'normal'
   return (
-    <div className={`timer ${quickZone ? 'quick' : stage === 2 ? 'danger' : mode === 'defense' ? 'guard' : 'normal'}`}>
-      <div className="timer-fill" style={{ animationDuration: `${limit}ms`, animationDelay: `${-elapsed}ms` }} />
-      {showQuick && <div className="timer-mark" style={{ left: `${(1 - QUICK) * 100}%` }} />}
-      {quickZone && <span className="timer-label">{tr('即答ボーナス！', 'Quick bonus!')}</span>}
+    <div className={`timer-row ${tone} ${showQuick && stage > 0 ? 'quick-over' : ''}`}>
+      <div className={`timer ${tone}`}>
+        <div className="timer-fill" style={{ animationDuration: `${limit}ms`, animationDelay: `${-elapsed}ms` }} />
+        {showQuick && <div className="timer-mark" style={{ left: `${(1 - QUICK) * 100}%` }} />}
+      </div>
+      <div className="timer-clock" role="timer" aria-label={tr(`のこり ${secs}秒`, `${secs} seconds left`)}>
+        {quickZone ? (
+          <span className="tc-quick">
+            <span aria-hidden="true">⚡</span>
+            {tr('即答', 'Quick')}
+          </span>
+        ) : (
+          <span className="tc-ico" aria-hidden="true">
+            ⏱
+          </span>
+        )}
+        <b key={stage === 2 ? secs : 's'} className="tc-num">
+          {secs}
+        </b>
+      </div>
     </div>
   )
 }

@@ -346,3 +346,116 @@
     transition: none;
   }
 }
+
+/* ---- 残り時間：バーの 右に 秒の 時計（即答ボーナスの 間は ⚡即答、残りわずかで 赤く 脈打つ） ---- */
+.question-win .timer-row {
+  display: flex;
+  align-items: center;
+  gap: 1.2cqw;
+  margin: 1.4cqw 0 1.2cqw;
+}
+.question-win .timer-row > .timer {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.timer-clock {
+  --tc: #f0d040;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-width: 4.6em;
+  justify-content: center;
+  padding: 0.2em 0.75em;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--tc) 16%, rgba(0, 0, 0, 0.35));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tc) 55%, transparent);
+  color: color-mix(in srgb, var(--tc) 60%, #fff);
+  font-size: 0.82em;
+  line-height: 1.3;
+  white-space: nowrap;
+  transition:
+    background 0.3s,
+    box-shadow 0.3s,
+    color 0.3s;
+}
+.timer-row.quick .timer-clock {
+  --tc: #4cf0a8;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--tc) 70%, transparent),
+    0 0 0.8em color-mix(in srgb, var(--tc) 45%, transparent);
+}
+.timer-row.guard .timer-clock {
+  --tc: #8ab4ff;
+}
+.timer-row.danger .timer-clock {
+  --tc: #ff6a5a;
+  animation: tcPulse 1s ease-in-out infinite;
+}
+.tc-quick {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15em;
+  font-weight: bold;
+}
+.tc-ico {
+  opacity: 0.85;
+}
+.tc-num {
+  display: inline-block;
+  min-width: 1.3em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: bold;
+  color: #fff;
+}
+/* 残りわずか：秒が 変わる たびに 数字が はねる */
+.timer-row.danger .tc-num {
+  animation: tcTick 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.4);
+}
+/* 即答ボーナスが 終わった 瞬間：時計が きゅっと 縮んで 戻る */
+.timer-row.quick-over .timer-clock {
+  animation: tcOver 0.3s ease-out;
+}
+.timer-row.quick-over.danger .timer-clock {
+  animation: tcPulse 1s ease-in-out infinite;
+}
+@keyframes tcPulse {
+  50% {
+    box-shadow:
+      inset 0 0 0 1px var(--tc),
+      0 0 1em color-mix(in srgb, var(--tc) 60%, transparent);
+    transform: scale(1.06);
+  }
+}
+@keyframes tcTick {
+  from {
+    transform: scale(1.45);
+    color: #ffd0c8;
+  }
+}
+@keyframes tcOver {
+  40% {
+    transform: scale(0.88);
+  }
+}
+.phone .question-win .timer-row {
+  gap: 8px;
+  margin: 8px 0 8px;
+}
+.phone .timer-clock,
+.touch-q .timer-clock {
+  font-size: 12px;
+  padding: 3px 9px;
+  min-width: 64px;
+}
+.touch-q .timer-row {
+  margin: 6px 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .timer-row .timer-clock,
+  .timer-row .tc-num {
+    animation: none !important;
+  }
+}
