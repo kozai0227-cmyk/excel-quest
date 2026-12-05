@@ -111,6 +111,68 @@ function drawBang(ctx: CanvasRenderingContext2D, dx: number, by: number) {
   ctx.fillRect(dx + 6, by + 5, 4, 1)
 }
 
+/**
+ * 依頼の しるし：金色の 吹き出しに こげ茶の「！」（下に しっぽ）。
+ * K ふち・H 光・Y 金・O かげ・W ！
+ */
+const QUEST_MARK = [
+  '..KKKKKKKK..',
+  '.KHHHHHHHHK.',
+  'KHHYYWWYYYYK',
+  'KHYYYWWYYYYK',
+  'KYYYYWWYYYYK',
+  'KYYYYWWYYYYK',
+  'KYYYYWWYYYOK',
+  'KYYYYYYYYYOK',
+  'KOYYYWWYYOOK',
+  '.KOOOOOOOOK.',
+  '..KKKOOKKK..',
+  '....KOOK....',
+  '.....KK.....',
+]
+const MARK_COLORS: Record<string, string> = { K: '#2a1606', H: '#fff4a8', Y: '#ffd02e', O: '#f08a10', W: '#4a2400' }
+let questMarkCache: HTMLCanvasElement | null = null
+function questMark(): HTMLCanvasElement {
+  if (questMarkCache) return questMarkCache
+  const c = document.createElement('canvas')
+  c.width = QUEST_MARK[0].length
+  c.height = QUEST_MARK.length
+  const g = c.getContext('2d')!
+  QUEST_MARK.forEach((row, y) =>
+    [...row].forEach((ch, x) => {
+      if (!MARK_COLORS[ch]) return
+      g.fillStyle = MARK_COLORS[ch]
+      g.fillRect(x, y, 1, 1)
+    }),
+  )
+  return (questMarkCache = c)
+}
+
+const calmQuery = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null
+const calmMotion = () => !!calmQuery?.matches
+/** しるしの はねる 高さ（0〜3）：ぴょんと 上がって すとんと 落ちる。動きを 減らす 設定では はねない */
+const markHop = (now: number, phase: number) => (calmMotion() ? 0 : Math.round(3 * Math.abs(Math.sin((Math.PI * ((now + phase) % 1000)) / 1000))))
+
+/** 依頼の しるしを 頭の 上に（cx：キャラの まん中、top：頭の 上） */
+function drawQuestMark(ctx: CanvasRenderingContext2D, cx: number, top: number, hop: number) {
+  const m = questMark()
+  ctx.drawImage(m, cx - m.width / 2, top - m.height - hop)
+}
+
+/** 依頼人の 足もとに 広がる 金色の 輪（遠くからでも 依頼人が 分かる） */
+function drawQuestRing(ctx: CanvasRenderingContext2D, cx: number, cy: number, now: number, phase: number) {
+  const k = calmMotion() ? 0.45 : (Math.floor(((now + phase) % 1600) / 160) / 10)
+  ctx.fillStyle = 'rgba(255,208,46,0.22)'
+  ctx.beginPath()
+  ctx.ellipse(cx, cy, 7, 3, 0, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.strokeStyle = `rgba(255,214,60,${(0.95 - k * 0.9).toFixed(2)})`
+  ctx.lineWidth = 1
+  ctx.beginPath()
+  ctx.ellipse(cx, cy, 5 + k * 5, 2 + k * 2.2, 0, 0, Math.PI * 2)
+  ctx.stroke()
+}
+
 export function Field(props: FieldProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const P = useRef(props)
@@ -781,6 +843,7 @@ export function Field(props: FieldProps) {
 
     const draw = (now: number) => {
       const { map, gs } = P.current
+      let marks = false
       const W = map.tiles[0].length
       const H = map.tiles.length
       const [ppx, ppy] = pos(player.current)
@@ -820,6 +883,11 @@ export function Field(props: FieldProps) {
         const dx = Math.round(ax - camX)
         const dy = Math.round(ay - camY)
         const def = a.def
+        const asks = def?.kind === 'quest' && !!def.questId && !gs.solved.includes(def.questId)
+        if (asks) {
+          drawQuestRing(ctx, dx + 8, dy + 15, now, a.phase)
+          marks = true
+        }
         // 影
         ctx.fillStyle = 'rgba(0,0,0,0.22)'
         ctx.fillRect(dx + 4, dy + 14, 8, 1)
@@ -831,9 +899,9 @@ export function Field(props: FieldProps) {
         if (a.emote && now < a.emote.until) {
           const name = a.emote.name
           overlays.push(() => (name === 'bang' ? drawBang(ctx, dx, top - 9) : ctx.drawImage(emoteBubble(name), dx + 8, top - 10)))
-        } else if (def?.kind === 'quest' && def.questId && !gs.solved.includes(def.questId)) {
-          const by = top - 9 + (Math.floor(now / 300) % 2)
-          overlays.push(() => drawBang(ctx, dx, by))
+        } else if (asks) {
+          const hop = markHop(now, a.phase)
+          overlays.push(() => drawQuestMark(ctx, dx + 8, top + 3, hop))
         } else if (def && !a.scripted) {
           // 解決済みの依頼人は時々ハート、それ以外は設定された吹き出し
           const emote = def.kind === 'quest' ? 'heart' : def.emote
@@ -876,10 +944,12 @@ export function Field(props: FieldProps) {
       for (const ex of map.exits) {
         if (!P.current.doorHint?.(ex)) continue
         const dx = ex.x * TS - camX
-        const by = ex.y * TS - camY - 10 + (Math.floor(now / 300) % 2)
-        overlays.push(() => drawBang(ctx, dx, by))
+        const hop = markHop(now, ex.x * 131 + ex.y * 37)
+        overlays.push(() => drawQuestMark(ctx, dx + 8, ex.y * TS - camY + 3, hop))
+        marks = true
       }
       overlays.forEach((f) => f())
+      hasMarks = marks && !calmMotion()
     }
 
     /**
@@ -887,8 +957,11 @@ export function Field(props: FieldProps) {
      * 切りかわり（1秒に 数回）だけ 描き、歩いている 間は 毎コマ 描く
      */
     let shown = ''
+    /** 画面に 依頼の しるしが ある（はねる・輪が 広がる ぶん 1秒に 10回ほど 描く） */
+    let hasMarks = false
     const look = (now: number) => {
       let k = `${Math.floor(now / 450)}|${Math.floor(now / 260) % 2}|${Math.floor(now / 300) % 2}`
+      if (hasMarks) k += `|m${Math.floor(now / 100)}`
       for (const a of [player.current, ...all(), ...mobs.current.map((m) => m.a)]) {
         k += `|${a.x},${a.y},${a.tx},${a.ty},${a.moving ? a.t : 0},${a.dir}`
         if (a.emote && now < a.emote.until) k += 'e'
