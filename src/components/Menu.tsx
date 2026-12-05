@@ -23,6 +23,7 @@ import { Portrait } from './Portrait'
 import { chapterOf } from './AreaBanner'
 import { getStreak } from '../game/streak'
 import { DailyCard } from './DailyCard'
+import { MenuToast, SAVE_TITLE, saveSub, type MenuNotice } from './MenuToast'
 import { FREE_CHAPTERS, openUnlock, useUnlockScreen, useUnlocked } from '../game/store'
 import { jingle, setVolume, sfx, useVolume, type Volume } from '../game/sound'
 
@@ -99,6 +100,10 @@ export function Menu({ gs, setGs, onSave, onClose, onReview, onTravel, onTitle }
   const [open, setOpen] = useState<Cmd | null>(null)
   const [icur, setIcur] = useState(0)
   const [note, setNote] = useState('')
+  /** 何も 開いて いない ときの 知らせ（セーブ など）。会話窓では なく 丸い 札で 出す */
+  const [toast, setToast] = useState<MenuNotice | null>(null)
+  const toastKey = useRef(0)
+  const notify = (t: Omit<MenuNotice, 'key'>) => setToast({ ...t, key: ++toastKey.current })
   const items = ITEM_IDS.filter((id) => gs.items[id] > 0)
   const [eqSlot, setEqSlot] = useState<Slot | null>(null)
   const [ecur, setEcur] = useState(0)
@@ -197,23 +202,26 @@ export function Menu({ gs, setGs, onSave, onClose, onReview, onTravel, onTitle }
     if (c === 'とじる') return onClose()
     if (c === 'ふくしゅう') return onReview()
     if (c === 'たび') {
-      if (!gs.flags.visit_celuno) return setNote(tr('まずは 森を 抜けて、人の いる 村を 目指そう。', "First, get through the forest and find a village."))
+      if (!gs.flags.visit_celuno) return notify({ kind: 'info', icon: '🗺️', text: tr('まずは 森を 抜けて、人の いる 村を 目指そう。', 'First, get through the forest and find a village.') })
       return onTravel()
     }
     if (c === 'にゅうりょく') {
       const m = inputMode === 'touch' ? 'keyboard' : 'touch'
       setInputMode(m)
-      setNote(
-        m === 'touch'
-          ? tr(
-              'ボタンで 答える（スマホ向け）に した。依頼は、表計算の 知識を 1つずつ 選んで 答える 形に なる。',
-              'Switched to button answers (for phones). Requests will be solved by choosing spreadsheet steps one at a time.',
-            )
-          : tr(
-              'キーボードで 打つ（PC向け）に した。依頼は、表計算ソフトと 同じ 操作で 表を 直す 形に なる。',
-              'Switched to keyboard typing (for PCs). Requests will be solved by fixing the sheet just like in a real spreadsheet app.',
-            ),
-      )
+      notify({
+        kind: 'info',
+        icon: m === 'touch' ? '📱' : '⌨️',
+        text:
+          m === 'touch'
+            ? tr(
+                'ボタンで 答える（スマホ向け）に した。依頼は、表計算の 知識を 1つずつ 選んで 答える 形に なる。',
+                'Switched to button answers (for phones). Requests will be solved by choosing spreadsheet steps one at a time.',
+              )
+            : tr(
+                'キーボードで 打つ（PC向け）に した。依頼は、表計算ソフトと 同じ 操作で 表を 直す 形に なる。',
+                'Switched to keyboard typing (for PCs). Requests will be solved by fixing the sheet just like in a real spreadsheet app.',
+              ),
+      })
       return
     }
     if (c === 'タイトルへ') {
@@ -224,9 +232,10 @@ export function Menu({ gs, setGs, onSave, onClose, onReview, onTravel, onTitle }
     if (c === 'セーブ') {
       onSave()
       jingle('save')
-      setNote(tr('旅の 記録を 書きのこした。', 'Your journey has been recorded.'))
+      notify({ kind: 'save', text: SAVE_TITLE(), sub: saveSub(mapName(gs.mapId), gs.level) })
       return
     }
+    setToast(null)
     setOpen(c)
     setIcur(0)
     setItemFx(null)
@@ -391,8 +400,8 @@ export function Menu({ gs, setGs, onSave, onClose, onReview, onTravel, onTitle }
                       select(i)
                     }}
                   >
-                    <span className="mg-icon" aria-hidden>
-                      {c === 'にゅうりょく' && inputMode === 'touch' ? '📱' : CMD_ICON[c]}
+                    <span className={`mg-icon${c === 'セーブ' && toast?.kind === 'save' ? ' saved' : ''}`} key={c === 'セーブ' ? `s${toast?.kind === 'save' ? toast.key : 0}` : undefined} aria-hidden>
+                      {c === 'にゅうりょく' && inputMode === 'touch' ? '📱' : c === 'セーブ' && toast?.kind === 'save' ? '✓' : CMD_ICON[c]}
                     </span>
                     <span className="mg-label">{cmdLabel(c)}</span>
                     {sub && <small className="mg-sub">{sub}</small>}
@@ -500,6 +509,7 @@ export function Menu({ gs, setGs, onSave, onClose, onReview, onTravel, onTitle }
         </div>
       )}
       {!open && note && <div className="win menu-panel"><p className="note">{note}</p></div>}
+      <MenuToast n={toast} onDone={() => setToast(null)} />
     </div>
   )
 }
