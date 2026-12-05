@@ -89,10 +89,10 @@ interface Props {
 export function Menu({ gs, setGs, onSave, onClose, onReview, onTravel, onTitle }: Props) {
   const [cursor, setCursor] = useState(0)
   const phone = usePhoneLayout()
-  /** タイルの 並び（行ごとの CMDS の 番号）。スマホは 3列＋小さな 列、PC は 2列 */
+  /** タイルの 並び（行ごとの CMDS の 番号）。スマホも PC も 3列＋小さな タイルの 1列 */
   const idx = (cs: readonly Cmd[]) => cs.filter((c) => CMDS.includes(c)).map((c) => CMDS.indexOf(c))
   const subCmds = CMDS.filter((c) => !MAIN_CMDS.includes(c) && c !== 'とじる')
-  const rows = [...chunk(idx(MAIN_CMDS), phone ? 3 : 2), ...chunk(idx(subCmds), phone ? subCmds.length : 2), idx(['とじる'])]
+  const rows = [...chunk(idx(MAIN_CMDS), 3), ...chunk(idx(subCmds), subCmds.length), idx(['とじる'])]
   /** 押した タイルを 一瞬 光らせる（セーブなどの 手ごたえ） */
   const [flash, setFlash] = useState<{ i: number; n: number } | null>(null)
   // キーボード・十字ボタンで 動かした ときだけ カーソル枠を 出す（指で 押す ときは じゃまに なる）

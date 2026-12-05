@@ -329,6 +329,44 @@
 .app:not(.phone) .ms-place span {
   white-space: normal;
 }
+/* PC：連続記録の 札は 省略せず 2行まで 折り返す */
+.app:not(.phone) .ms-chip > span:last-child {
+  white-space: normal;
+  line-height: 1.25;
+}
+
+/*
+ * PC の タイル：スマホと 同じ「3列 × 2段 ＋ 小さな タイルの 1列」。
+ * 2列 × 5段 だと 画面の 高さに 入りきらず、セーブ・タイトルへ が つぶれて 切れていた
+ */
+.app:not(.phone) .menu-grid,
+.app:not(.phone) .mg-row {
+  flex-shrink: 0;
+}
+.app:not(.phone) .mg-row.main .mg-tile {
+  min-height: 4.1em;
+  font-size: 0.6em;
+}
+.app:not(.phone) .mg-row.sub .mg-tile {
+  min-height: 3.2em;
+  padding-inline: 0.05em;
+  font-size: 0.43em;
+  letter-spacing: -0.03em;
+}
+.app:not(.phone) .mg-row.sub {
+  display: flex;
+}
+/* ふだんは 同じ 幅、文字が 長い タイルだけ 少し 広げる（「にゅうりょく」が 省略されない ように） */
+.app:not(.phone) .mg-row.sub .mg-tile {
+  flex: 1 1 0;
+  min-width: max-content;
+}
+.app:not(.phone) .mg-row.sub .mg-icon {
+  font-size: 1.3em;
+}
+.app:not(.phone) .mg-row.sub .mg-sub {
+  display: none;
+}
 
 /* ---------- スマホ：下から せり上がる ボトムシート ---------- */
 .phone .menu-layer {

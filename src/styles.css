@@ -735,14 +735,14 @@ button {
 .menu-cmds {
   top: 3%;
   left: 3%;
-  width: 27%;
+  width: 35%;
   max-height: 94%;
   overflow: auto;
   font-size: 2.8cqw;
 }
 .menu-panel {
   top: 3%;
-  left: 32%;
+  left: 40%;
   right: 3%;
   max-height: 70%;
   overflow: auto;
