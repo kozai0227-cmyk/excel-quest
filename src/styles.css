@@ -48,6 +48,8 @@ button {
 .screen {
   position: relative;
   width: min(96vw, calc((100dvh - 16px) * 240 / 176), 960px);
+  /* 大きな 画面では 240px（元の 絵の 幅）の 整数倍で 大きく する。ドット絵が にじまず くっきり 見える */
+  width: max(min(96vw, calc((100dvh - 16px) * 240 / 176), 960px), round(down, min(96vw, calc((100dvh - 16px) * 240 / 176), 2160px), 240px));
   aspect-ratio: 240 / 176;
   container-type: inline-size;
   overflow: hidden;
@@ -4168,7 +4170,7 @@ kbd {
   line-height: 1.55;
 }
 .study-page {
-  max-width: 900px;
+  max-width: 93.75cqw; /* 960px の 画面で 900px。大きな 画面では 画面と いっしょに 広がる */
   margin: 0 auto;
   padding: 2.2cqw 3cqw 3cqw;
 }
@@ -5005,6 +5007,7 @@ kbd {
   font-size: 15px;
 }
 .phone .study-page {
+  max-width: none;
   padding: 14px 14px 24px;
 }
 .phone .study-page.quiz {
