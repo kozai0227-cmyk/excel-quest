@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import type { Question } from '../data/bosses'
 import { useKeys } from '../game/keys'
 import { jingle, sfx } from '../game/sound'
@@ -15,7 +15,7 @@ import { FormulaQuestion } from './FormulaQuestion'
 import { withTerms } from './terms'
 import { Portrait } from './Portrait'
 import { isNative } from '../game/native'
-import { tr } from '../game/lang'
+import { isEn, tr } from '../game/lang'
 import {
   CHAPTERS,
   allCourse,
@@ -484,6 +484,23 @@ function Quiz({
   useEffect(() => {
     page.current?.closest('.study')?.scrollTo({ top: 0 })
   }, [])
+
+  // 問題文の 長さで 文字の 大きさを 決める（短い 問題ほど 大きく、カードの まん中に）
+  const qLen = q.q.length / (isEn() ? 2.2 : 1)
+  const qFit = qLen <= 16 ? 'fit-s' : qLen <= 34 ? 'fit-m' : ''
+  // 答えて 判定シートが 出ると カードが 縮む。問題文が パッと 飛ばない ように 前の 位置から すべらせる
+  const qEl = useRef<HTMLDivElement>(null)
+  const qTop = useRef<number | null>(null)
+  useLayoutEffect(() => {
+    const el = qEl.current
+    if (!el) return
+    const top = el.getBoundingClientRect().top
+    const prev = qTop.current
+    qTop.current = top
+    if (prev === null || !fb || typeof el.animate !== 'function' || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const dy = prev - top
+    if (Math.abs(dy) > 2) el.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 340, easing: 'cubic-bezier(0.2, 0.9, 0.3, 1)' })
+  }, [fb])
   const filled = idx + (fb ? 1 : 0)
   const last = idx + 1 >= items.length
   return (
@@ -529,7 +546,9 @@ function Quiz({
             {ch && !title.startsWith(chapterTag(ch)) && <span className="tag">{chapterTag(ch)}</span>}
             {item.similar && <span className="tag similar">{tr('類題', 'Similar')}</span>}
           </div>
-          <div className="quiz-q">{withTerms(q.q, 'quiz-term')}</div>
+          <div ref={qEl} className={`quiz-q ${qFit}`}>
+            {withTerms(q.q, 'quiz-term')}
+          </div>
         </div>
         {q.type === 'choice' ? (
           // 選択肢は 親指の 届く 画面の 下に よせる（短い 答えは 2列の 大きな タイル）
