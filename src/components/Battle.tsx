@@ -32,6 +32,7 @@ import { hasBossArt } from '../game/bossArt'
 import { cue, sfx, sfxNow, useBgm } from '../game/sound'
 import { dailyProgress } from '../game/daily'
 import { typeStep, useTextSpeed } from '../game/textSpeed'
+import { withTerms } from './terms'
 
 interface Props {
   bossId: string
@@ -116,6 +117,9 @@ function BossSprite({ id, hit }: { id: BossDef['sprite']; hit: number }) {
   }, [id])
   return <canvas ref={ref} width={16} height={16} className={`boss-sprite ${hit ? 'hit' : ''}`} />
 }
+
+/** 2列の 大きな タイルに 1行で 収まる 短い 答えか（全角は 2、半角は 1 と 数えて 8 まで） */
+const fitsTile = (c: string) => !c.includes('\n') && [...c].reduce((n, ch) => n + (ch.charCodeAt(0) > 0xff ? 2 : 1), 0) <= 8
 
 export function Battle({ bossId, tutorial, rematch, strike, scene = 'boss', gs, setGs, onWin, onLose, onFlee }: Props) {
   // 町は どの 順でも 回れるので、敵の 強さは レベルに 合わせる
@@ -720,9 +724,10 @@ export function Battle({ bossId, tutorial, rematch, strike, scene = 'boss', gs, 
             </div>
           )}
           <TimerBar key={deadline} start={startedAt.current} deadline={deadline} mode={mode} showQuick={showQuick} />
-          <div className={`q-text ${textBlink ? 'blinked' : ''}`}>{garbled && !isChoice ? garble(q.q, qNo) : q.q}</div>
+          <div className={`q-text ${textBlink ? 'blinked' : ''}`}>{garbled && !isChoice ? garble(q.q, qNo) : withTerms(q.q, 'q-term')}</div>
           {q.type === 'choice' ? (
-            <div className="q-choices">
+            // 短い 答え（C3・セル・Ctrl+C など）は スマホで 2列の 大きな タイル、長い 答えは 1列
+            <div className={`q-choices ${choices.every(fitsTile) ? 'short' : 'long'}`}>
               {choices.map((c, i) => (
                 <div key={c}
                   className={`opt ${i === blinkIdx ? 'blinked' : ''} ${i === cursor && !picked ? 'on' : ''} ${picked?.i === i ? (picked.ok ? 'yes' : 'no') : picked && !picked.ok && c === q.answer ? 'reveal' : picked ? 'dim' : ''}`}

@@ -459,3 +459,80 @@
     animation: none !important;
   }
 }
+
+/* ---- 問題文の 中の 関数名・数式・セル番地：ふくしゅうの書・会話と 同じ 金色の 札 ---- */
+.battle .question-win .q-term {
+  padding: 0 0.18em;
+  margin: 0 0.05em;
+  border-radius: 0.3em;
+  background: rgba(255, 224, 112, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(255, 224, 112, 0.28);
+  color: #ffe070;
+  font-weight: 700;
+}
+.battle .question-win.defense .q-term {
+  background: rgba(255, 224, 112, 0.2);
+}
+.phone .battle .question-win .q-text {
+  font-weight: 600;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+/* ---- スマホの 選択肢：短い 答えは 2列の 大きな タイル、長い 答えは 1列の 太い ボタン ---- */
+.phone .battle .q-choices.short {
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.phone .battle .q-choices.short .opt {
+  position: relative;
+  justify-content: center;
+  min-height: 62px;
+  padding: 10px 26px;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-align: center;
+}
+/* 番号は キーで 答える 人の ための 小さな 目印として 左上の すみへ */
+.phone .battle .q-choices.short .opt .num {
+  position: absolute;
+  top: 6px;
+  left: 9px;
+  min-width: 0;
+  font-size: 11px;
+  font-weight: 400;
+  opacity: 0.45;
+}
+.phone .battle .q-choices.short .opt.yes {
+  padding-right: 26px;
+}
+.phone .battle .q-choices.short .opt.yes::after {
+  top: 7px;
+  right: 7px;
+  translate: none;
+  width: 20px;
+  height: 20px;
+  font-size: 12px;
+  line-height: 20px;
+}
+.phone .battle .q-choices.long {
+  gap: 8px;
+}
+.phone .battle .q-choices.long .opt {
+  min-height: 52px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.phone .battle .q-choices.long .opt .num {
+  font-size: 12px;
+  font-weight: 400;
+  opacity: 0.45;
+}
+
+/* ---- PC：短い 答えは 文字を 大きく・まん中に ---- */
+.app:not(.phone) .battle .q-choices.short .opt {
+  font-size: 1.15em;
+  font-weight: 700;
+}
