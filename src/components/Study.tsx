@@ -779,29 +779,28 @@ function ResultView({
 // ================================================================ 連続日数
 const WEEKDAYS = () => tr('日月火水木金土', 'SMTWTFS').split('')
 
-/** コース選びの 上：連続日数と 直近 7日の しるし（Duolingo の 連続記録の ような もの） */
+/**
+ * コース選びの 上（PC は 右の 列）：連続日数と 直近 7日の しるし（Duolingo の 連続記録の ような もの）。
+ * スマホは 炎・日数・1週間の 丸を 1行に まとめて 低く し、章の 一覧を 上に 寄せる。
+ * 今日 まだの ときは 今日の 丸が 光って「あと 1回」を 知らせる。
+ */
 function StreakCard({ info }: { info: StreakInfo }) {
   const wd = WEEKDAYS()
   const { count, today, best } = info
+  const state = today ? 'done' : count > 0 ? 'risk' : 'zero'
   const msg = today
-    ? tr('今日の 連続記録は のびた！ また あした。', "Today's streak is in! See you tomorrow.")
+    ? tr('今日の 分は 達成！ また あした。', "Today's streak is in! See you tomorrow.")
     : count > 0
       ? tr(`今日 冒険か 1コースで ${count + 1}日 連続に！`, `Play or do 1 course today to reach ${count + 1} days!`)
-      : tr('冒険か ふくしゅうを 1日 1回で 連続記録が のびる', 'Play or review once a day to build a streak')
+      : tr('今日 遊んで 連続記録を はじめよう！', 'Play or review today to start a streak!')
   return (
-    <section className={`streak-card ${today ? 'done' : count > 0 ? 'risk' : 'zero'}`} aria-label={tr(`連続 ${count}日`, `${count}-day streak`)}>
-      <div className="streak-main">
-        <span className="streak-fire" aria-hidden="true">
-          🔥
-        </span>
-        <div className="streak-num">
-          <b>{count}</b>
-          <span>{tr('日 連続', 'day streak')}</span>
-        </div>
-        <div className="streak-msg">
-          <span>{msg}</span>
-          {best > 1 && <small>{tr(`自己ベスト ${best}日`, `Best: ${best} days`)}</small>}
-        </div>
+    <section className={`streak-card ${state}`} aria-label={tr(`連続 ${count}日`, `${count}-day streak`)}>
+      <span className="streak-fire" aria-hidden="true">
+        🔥
+      </span>
+      <div className="streak-num">
+        <b>{count}</b>
+        <span>{tr('日 連続', 'day streak')}</span>
       </div>
       <ol className="streak-week">
         {info.week.map((d) => (
@@ -811,6 +810,12 @@ function StreakCard({ info }: { info: StreakInfo }) {
           </li>
         ))}
       </ol>
+      <p className="streak-msg">{msg}</p>
+      {best > 1 && (
+        <small className="streak-best">
+          <span aria-hidden="true">🏆</span> {tr(`ベスト ${best}日`, `Best ${best}`)}
+        </small>
+      )}
     </section>
   )
 }
