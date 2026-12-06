@@ -5450,31 +5450,33 @@ kbd {
 
 /* ふくしゅうの 連続日数（コース選びの 上の カードと、けっか画面の バナー） */
 .streak-card {
-  display: flex;
+  /* 炎・日数・1週間の 丸を 1行、下に ひとこと（細い 列では 下の .sc-aside で 3段に 組みかえる） */
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'fire num week week'
+    'msg msg msg best';
   align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.6em 1.2em;
+  gap: 0.55em 0.6em;
   margin: 0.9em 0 0;
-  padding: 0.7em 1em;
+  padding: 0.75em 0.95em 0.7em;
   border-radius: 0.9em;
   border: 2px solid rgba(255, 154, 74, 0.45);
   border-bottom-width: 4px;
   background: linear-gradient(135deg, rgba(255, 140, 60, 0.16), rgba(255, 215, 106, 0.06));
   animation: eqRise 0.4s ease both;
 }
+.streak-card.done {
+  border-color: rgba(255, 170, 80, 0.75);
+  background: linear-gradient(135deg, rgba(255, 140, 60, 0.26), rgba(255, 215, 106, 0.1));
+  box-shadow: 0 0 1.2em rgba(255, 140, 40, 0.18);
+}
 .streak-card.zero {
   border-color: rgba(255, 255, 255, 0.18);
   background: rgba(255, 255, 255, 0.04);
 }
-.streak-main {
-  display: flex;
-  align-items: center;
-  gap: 0.7em;
-  min-width: 0;
-  flex: 1 1 16em;
-}
 .streak-fire {
+  grid-area: fire;
   font-size: 2.1em;
   line-height: 1;
   filter: drop-shadow(0 0 0.35em rgba(255, 140, 40, 0.7));
@@ -5484,11 +5486,17 @@ kbd {
   filter: grayscale(1) opacity(0.55);
   animation: none;
 }
+/* 今日 まだ：炎は 少し 弱く（のばすと また 燃える） */
+.streak-card.risk .streak-fire {
+  filter: saturate(0.6) drop-shadow(0 0 0.2em rgba(255, 140, 40, 0.4));
+}
 .streak-num {
+  grid-area: num;
   display: flex;
   flex-direction: column;
   align-items: center;
   line-height: 1.05;
+  padding-right: 0.2em;
 }
 .streak-num b {
   font-size: 1.9em;
@@ -5504,20 +5512,40 @@ kbd {
   white-space: nowrap;
 }
 .streak-msg {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  font-size: 0.9em;
+  grid-area: msg;
+  margin: 0;
+  padding-top: 0.5em;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 0.86em;
   line-height: 1.35;
+  /* 日本語も 単語の 間（空白）で 折る（「う！」だけが 次の 行に 落ちない ように） */
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
-.streak-msg small {
-  margin-top: 0.15em;
-  font-size: 0.85em;
-  opacity: 0.65;
+.streak-card.risk .streak-msg {
+  color: #ffc98a;
+  font-weight: bold;
+}
+.streak-card.done .streak-msg {
+  color: #ffe2a8;
+}
+.streak-best {
+  grid-area: best;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  padding-top: 0.5em;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 0.78em;
+  white-space: nowrap;
+  opacity: 0.75;
 }
 .streak-week {
+  grid-area: week;
   display: flex;
-  gap: 0.4em;
+  justify-content: space-between;
+  gap: 0.3em;
+  min-width: 0;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -5551,6 +5579,21 @@ kbd {
 .streak-week li.today i {
   border-color: #ffd76a;
   border-style: dashed;
+}
+/* 連続中で 今日 まだ：今日の 丸が ふわっと 光って「あと 1回」を 知らせる */
+.streak-card.risk .streak-week li.today:not(.done) i {
+  border-style: solid;
+  border-color: #ffb45a;
+  animation: streakTodayGlow 1.8s ease-in-out infinite;
+}
+@keyframes streakTodayGlow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 170, 80, 0.55);
+  }
+  50% {
+    box-shadow: 0 0 0 0.3em rgba(255, 170, 80, 0);
+  }
 }
 .streak-week li.done i {
   border: none;
@@ -5600,18 +5643,15 @@ kbd {
   filter: drop-shadow(0 0 0.35em rgba(255, 140, 40, 0.7));
   animation: streakFlicker 1.6s ease-in-out 1.6s infinite;
 }
-.phone .streak-week {
-  width: 100%;
-  justify-content: space-between;
-}
 .phone .streak-week i {
-  width: 2.1em;
-  height: 2.1em;
+  width: 1.95em;
+  height: 1.95em;
 }
 @media (prefers-reduced-motion: reduce) {
   .streak-card,
   .streak-fire,
   .streak-week li.today.done i,
+  .streak-card.risk .streak-week li.today:not(.done) i,
   .rs-streak,
   .rs-streak-fire {
     animation: none;
@@ -8574,26 +8614,43 @@ kbd {
 .app:not(.phone) .sc-aside > :first-child {
   margin-top: 1em;
 }
-/* 細い 列なので 連続日数は 上に 炎と 日数、下に 1週間の 丸を 横いっぱいに */
+/* 細い 列なので 連続日数は 上に 炎と 日数、その下に ひとこと（横いっぱいで 折れにくく）、下に 1週間の 丸 */
 .app:not(.phone) .sc-aside .streak-card {
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0.7em;
-  padding: 0.8em 0.9em 0.85em;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    'fire num'
+    'fire best'
+    'msg msg'
+    'week week';
+  gap: 0.15em 0.7em;
+  padding: 0.85em 0.95em 0.9em;
 }
-.app:not(.phone) .sc-aside .streak-main {
-  flex: none;
+.app:not(.phone) .sc-aside .streak-num {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 0.4em;
 }
-.app:not(.phone) .sc-aside .streak-week {
-  justify-content: space-between;
+.app:not(.phone) .sc-aside .streak-num span {
+  font-size: 0.9em;
+}
+.app:not(.phone) .sc-aside .streak-msg {
+  margin: 0.45em 0;
+  padding: 0.5em 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.app:not(.phone) .sc-aside .streak-best {
+  align-self: start;
+  padding: 0;
+  border: none;
+}
+/* ベストが 無い ときは 炎の 横の 日数だけ（2段目は 空で つめる） */
+.app:not(.phone) .sc-aside .streak-fire {
+  align-self: center;
 }
 /* 右の 列の 幅では「あと ◯時間」が はみ出すので 見出しを 折り返せる ように */
 .app:not(.phone) .sc-aside .dc-head {
   flex-wrap: wrap;
   row-gap: 0.2em;
-}
-.app:not(.phone) .sc-aside .streak-msg {
-  font-size: 0.84em;
 }
 /* 左の 列の 2枚（苦手克服・全章まとめ）は スマホと 同じく 上に アイコン、下に 文字 */
 .app:not(.phone) .sc-main .sc-card.feat {
