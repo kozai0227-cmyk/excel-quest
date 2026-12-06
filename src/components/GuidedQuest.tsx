@@ -12,6 +12,9 @@ import { useFitWidths } from './useFitWidths'
 import { stretchWidths, useBoxSize } from './useStretch'
 import { jingle, sfx } from '../game/sound'
 import { QuestClear } from './QuestClear'
+import { Portrait, type PortraitSrc } from './Portrait'
+import { withTerms } from './terms'
+import { SPEAKER_LOOKS } from '../data/maps'
 
 interface Props {
   quest: QuestDef
@@ -203,6 +206,10 @@ export function GuidedQuest({ quest, steps, onClear, onClose, exp }: Props) {
     </div>
   )
 
+  // 問題を 出すのは 依頼人：顔の 横の ふきだしに 問題文。まちがえると 首を かしげ、正解で はねる
+  const asker: PortraitSrc | null = !puzzle && SPEAKER_LOOKS[quest.npc] ? { spec: SPEAKER_LOOKS[quest.npc] } : null
+  const mood = solved ? 'yay' : msg ? 'oops' : ''
+
   const filled = i + (solved ? 1 : 0)
   // 選択肢が どれも 短いときは 2列に 並べて、親指の 届く 範囲に まとめる
   const twoCols = step.kind === 'choice' && order.length === 4 && order.every((c) => c.length <= 9)
@@ -280,8 +287,17 @@ export function GuidedQuest({ quest, steps, onClear, onClose, exp }: Props) {
                 </button>
               )}
             </div>
-            <p className="guide-q">{step.q}</p>
-            {hintOpen && !solved && <p className="hint guide-hint">💡 {step.hint}</p>}
+            {asker ? (
+              <div className={`gq-ask ${mood}`}>
+                <Portrait key={`${mood}-${shake.key}`} src={asker} className="gq-ask-face" />
+                <p className="guide-q gq-ask-q" aria-label={tr(`${quest.npc}の 質問：${step.q}`, `${npcName(quest.npc)} asks: ${step.q}`)}>
+                  {withTerms(step.q, 'quiz-term')}
+                </p>
+              </div>
+            ) : (
+              <p className="guide-q">{withTerms(step.q, 'quiz-term')}</p>
+            )}
+            {hintOpen && !solved && <p className="hint guide-hint">💡 {withTerms(step.hint ?? '', 'quiz-term')}</p>}
             {!solved && step.kind !== 'choice' && feedback}
 
             {step.kind === 'choice' ? (
@@ -344,7 +360,7 @@ export function GuidedQuest({ quest, steps, onClear, onClose, exp }: Props) {
               <b className="gq-mark">{puzzle ? tr('石版が 光った！', 'The tablet glows!') : tr('せいかい！', 'Correct!')}</b>
               {tries === 0 && !puzzle && <span className="gq-perfect">{tr('⚡ 一発正解', '⚡ First try')}</span>}
             </div>
-            <p className="gq-explain">{step.explain}</p>
+            <p className="gq-explain">{withTerms(step.explain, 'quiz-term')}</p>
             {feedback}
             <button className="guide-go gq-next" onClick={next}>
               {last ? tr('これで どうだ！', 'How about this!') : tr('つづける', 'Continue')}
