@@ -9627,3 +9627,75 @@ kbd {
   max-height: none;
   min-height: min(var(--xl-real-h, 200px), calc(100dvh - 300px));
 }
+
+/* スマホの 依頼：問題は 依頼人の ふきだし（顔の 横に 問題文。まちがえると しょんぼり、正解で はねる） */
+.gq-ask {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  margin: 8px 0 12px;
+}
+.gq-ask-face {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: radial-gradient(circle at 50% 35%, #3a4566, #20273b);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.12), 0 3px 0 rgba(0, 0, 0, 0.35);
+  display: grid;
+  place-items: end center;
+  overflow: hidden;
+  transform-origin: 50% 100%;
+  animation: coachIdle 2.6s ease-in-out infinite;
+}
+.gq-ask-face canvas {
+  display: block;
+  width: 40px;
+  height: 35px;
+  image-rendering: pixelated;
+}
+.gq-ask.oops .gq-ask-face {
+  animation: coachOops 0.5s ease;
+  filter: saturate(0.6) brightness(0.85);
+}
+.gq-ask.yay .gq-ask-face {
+  animation: coachYay 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) 2;
+  box-shadow: inset 0 0 0 2px #46d68f, 0 3px 0 rgba(0, 0, 0, 0.35);
+}
+.gq-ask .gq-ask-q {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 16px 16px 16px 6px;
+  background: #222a3f;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  font-size: 17px;
+}
+/* ふきだしの しっぽ（顔の 方へ） */
+.gq-ask .gq-ask-q::before {
+  content: '';
+  position: absolute;
+  left: -7px;
+  bottom: 10px;
+  border: 7px solid transparent;
+  border-right-color: #222a3f;
+  border-left: 0;
+}
+/* 日本語は 分かち書きの すき間で 折る（「どうな／る」の ような 途中の 折り返しを 防ぐ） */
+.guided .guide-q,
+.guided .gq-explain,
+.guided .guide-hint,
+.guided .guide-choice .txt,
+.guided .guide-fb p {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gq-ask-face,
+  .gq-ask.oops .gq-ask-face,
+  .gq-ask.yay .gq-ask-face {
+    animation: none;
+  }
+}
