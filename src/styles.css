@@ -9699,3 +9699,81 @@ kbd {
     animation: none;
   }
 }
+
+/* PC の 依頼：左の 列の いちばん上に 依頼人。顔と 名前、頼みごとの ふきだし（まちがえると しょんぼり） */
+.qs-asker {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  animation: qsSlide 0.3s ease-out both;
+}
+.qs-asker-face {
+  flex: none;
+  width: 60px;
+  height: 60px;
+  border-radius: 18px;
+  background: radial-gradient(circle at 50% 35%, #3a4566, #20273b);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.14), 0 4px 0 rgba(0, 0, 0, 0.4);
+  display: grid;
+  place-items: end center;
+  overflow: hidden;
+  transform-origin: 50% 100%;
+  animation: coachIdle 2.6s ease-in-out infinite;
+}
+.qs-asker-face canvas {
+  display: block;
+  width: 52px;
+  height: 46px;
+  image-rendering: pixelated;
+}
+.qs-asker.oops .qs-asker-face {
+  animation: coachOops 0.5s ease;
+  filter: saturate(0.6) brightness(0.85);
+}
+.qs-asker-body {
+  flex: 1;
+  min-width: 0;
+}
+.qs-asker-name {
+  display: block;
+  margin: 0 0 5px 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #7fe3df;
+  letter-spacing: 0.02em;
+}
+.qs-asker-say {
+  position: relative;
+  margin: 0;
+  padding: 10px 14px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #f2f4fa;
+  background: #262f47;
+  border-radius: 6px 16px 16px 16px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09), 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+/* ふきだしの しっぽ（顔の 方へ） */
+.qs-asker-say::before {
+  content: '';
+  position: absolute;
+  left: -7px;
+  top: 10px;
+  border: 7px solid transparent;
+  border-right-color: #262f47;
+  border-left: 0;
+}
+/* 日本語は 分かち書きの すき間で 折る（「入／力しよう」の ような 途中の 折り返しを 防ぐ） */
+.qs-asker-say,
+.qs-task-text,
+.qs-fb-body p {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+@media (prefers-reduced-motion: reduce) {
+  .qs-asker,
+  .qs-asker-face,
+  .qs-asker.oops .qs-asker-face {
+    animation: none;
+  }
+}
