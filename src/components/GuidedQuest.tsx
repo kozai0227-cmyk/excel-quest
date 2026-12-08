@@ -6,7 +6,7 @@ import { addr, colName, evaluate, formatValue, parseAddr, type Grid, type Value 
 import { guideChips, pickRef, rangeCells, stepCells, toggleLastRef, tryFormula, type GuideStep, type TryResult } from '../game/guide'
 import { FormulaPad } from './FormulaPad'
 import { FormulaLine } from './FormulaLine'
-import { colorParts } from '../game/formulaTokens'
+import { colorParts, REF_COLORS, refCellColors, refSegments } from '../game/formulaTokens'
 import { useCellPick } from './useCellPick'
 import { useFitWidths } from './useFitWidths'
 import { stretchWidths, useBoxSize } from './useStretch'
@@ -78,6 +78,17 @@ export function GuidedQuest({ quest, steps, onClear, onClose, exp }: Props) {
   const [inspect, setInspect] = useState<string | null>(() => focusOf(steps[0]))
 
   const order = useMemo(() => (step.kind === 'choice' ? shuffle([step.answer, ...step.wrong]) : []), [step])
+  // 選択肢の 中の セル番地・範囲に 色を つける（表計算アプリの 数式と 同じ：同じ セルは どの 選択肢でも 同じ 色）。
+  // 色は セル番地の 順（列→行）で 決める。正解の 参照から 決めると「青い 番地が 正解」と わかって しまうため
+  const optRefs = useMemo(() => {
+    if (step.kind !== 'choice') return new Map<string, ReturnType<typeof refSegments>>()
+    const opts = [step.answer, ...step.wrong]
+    const keys = new Set(opts.flatMap((c) => refSegments(c, new Map()).flatMap((x) => (x.ref ? [x.ref] : []))))
+    const colorOf = new Map([...keys].sort((a, b) => a.localeCompare(b, 'en', { numeric: true })).map((k, n) => [k, n % REF_COLORS]))
+    return new Map(opts.map((c) => [c, refSegments(c, colorOf)]))
+  }, [step])
+  /** 表で 囲んで 見せる 選択肢（まちがえた ものは その 参照先を 点線で、正解は 実線で） */
+  const [peek, setPeek] = useState<string | null>(null)
   const groups = useMemo(
     () => (step.kind === 'formula' ? guideChips(step, grid.length, grid[0].length, quest.town) : []),
     [step], // eslint-disable-line react-hooks/exhaustive-deps
@@ -90,6 +101,10 @@ export function GuidedQuest({ quest, steps, onClear, onClose, exp }: Props) {
 
   const choose = (c: string) => {
     if (step.kind !== 'choice' || solved || picked.includes(c)) return
+    // 選んだ 答えが セルを 指して いるなら、表で その 場所を 見せ、名前ボックスにも 出す
+    const firstRef = optRefs.get(c)?.find((x) => x.ref)?.ref
+    setPeek(firstRef ? c : null)
+    if (firstRef) setInspect(firstRef.split(':')[0])
     if (c !== step.answer) {
       setPicked([...picked, c])
       miss(c, puzzle ? tr('……石版は 反応しない。', '...The tablet does not respond.') : tr('ちがうようだ……。もう一度 考えてみよう。', "That doesn't seem right... Think it over again."))
@@ -153,6 +168,7 @@ export function GuidedQuest({ quest, steps, onClear, onClose, exp }: Props) {
     setHintOpen(false)
     setTries(0)
     setShake({ target: '', key: 0 })
+    setPeek(null)
     setInspect(focusOf(s))
     card.current?.scrollTo({ top: 0 })
   }
@@ -170,6 +186,11 @@ export function GuidedQuest({ quest, steps, onClear, onClose, exp }: Props) {
   const painted = useMemo(() => colorParts(step.kind === 'formula' ? chips : []), [step.kind, chips])
   const fillArea = new Set(step.kind === 'formula' && step.fill ? rangeCells(step.fill) : [])
   const wrong = new Set(trial?.wrong ?? [])
+  // えらぶ 問題で 選んだ 答えの 参照先（表の セル → 色）
+  const peekCells = useMemo(
+    () => (peek && optRefs.get(peek) ? refCellColors(optRefs.get(peek)!, grid.length, grid[0].length) : null),
+    [peek, optRefs, grid],
+  )
 
   const fillEnd = step.kind === 'formula' && step.fill ? step.fill.split(':')[1] : null
 
@@ -274,7 +295,9 @@ export function GuidedQuest({ quest, steps, onClear, onClose, exp }: Props) {
           inspect={inspect}
           onInspect={setInspect}
           onPick={picking ? pickFromSheet : null}
-          refs={picking ? painted.cells : undefined}
+          refs={picking ? painted.cells : peekCells ?? undefined}
+          peekNo={!!peekCells && !solved}
+          peekKey={shake.key}
         />
 
         <div ref={card} className={`guide-card ${solved ? 'solved' : ''}`}>
@@ -313,7 +336,17 @@ export function GuidedQuest({ quest, steps, onClear, onClose, exp }: Props) {
                     <span className="num" aria-hidden="true">
                       {k + 1}
                     </span>
-                    <span className="txt">{c}</span>
+                    <span className="txt">
+                      {(optRefs.get(c) ?? [{ text: c }]).map((x, j) =>
+                        x.ref ? (
+                          <span key={j} className={`gq-rf rc${x.color}`}>
+                            {x.text}
+                          </span>
+                        ) : (
+                          x.text
+                        ),
+                      )}
+                    </span>
                   </button>
                 ))}
                 {/* まちがいの 知らせは 選択肢の 下に 出す（ボタンが 指の 下で ずれないように） */}
@@ -389,9 +422,13 @@ interface SheetProps {
   onPick: ((ref: string) => void) | null
   /** 数式が 参照している セル → 色 */
   refs?: Map<string, number>
+  /** refs が まちがえた 選択肢の 参照先（点線で 囲み、✕ の 印） */
+  peekNo?: boolean
+  /** まちがえる たびに 囲みの 動きを やり直す */
+  peekKey?: number
 }
 
-function Sheet({ grid, values, colWidths, focus, fillArea, wrong, changed, inspect, onInspect, onPick, refs }: SheetProps) {
+function Sheet({ grid, values, colWidths, focus, fillArea, wrong, changed, inspect, onInspect, onPick, refs, peekNo, peekKey }: SheetProps) {
   const scroller = useRef<HTMLDivElement>(null)
   const { selecting, handlers, ref } = useCellPick(onPick, scroller)
   const cols = grid[0].length
@@ -418,7 +455,9 @@ function Sheet({ grid, values, colWidths, focus, fillArea, wrong, changed, inspe
   const flash = new Set(changed.cells)
 
   // 目立たせる セルが 見えるように スクロール
-  const target = [...focus][0] ?? inspect
+  // 選んだ 答えの 参照先を 見せて いる ときは そちらを 優先
+  const peeking = !!refs && !onPick
+  const target = (peeking && inspect) || ([...focus][0] ?? inspect)
   useEffect(() => {
     if (!target) return
     scroller.current?.querySelector(`[data-a="${target}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
@@ -441,7 +480,7 @@ function Sheet({ grid, values, colWidths, focus, fillArea, wrong, changed, inspe
       <div className="gs-scroll" ref={scroller}>
         <table
           ref={ref}
-          className={`gs-table ${onPick ? 'picking' : ''} ${roomy ? 'roomy' : ''}`}
+          className={`gs-table ${onPick ? 'picking' : ''} ${roomy ? 'roomy' : ''} ${peeking ? `peek ${peekNo ? 'no' : 'yes'}` : ''}`}
           style={{ width: ROWHEAD_W + widths.reduce((a, b) => a + b, 0) + (spareCol ? restW : 0), '--gs-row': `${rowH}px` } as CSSProperties}
           {...handlers}
         >
@@ -478,8 +517,14 @@ function Sheet({ grid, values, colWidths, focus, fillArea, wrong, changed, inspe
                     selecting.has(a) ? 'selecting' : '',
                     refs?.has(a) ? `ref rc${refs.get(a)}` : '',
                   ].join(' ')
+                  // 選んだ 答えの 範囲は、外側の 辺だけを 囲んで 1つの 四角に 見せる（となりが 同じ 色なら その 辺は 引かない）
+                  const edge = (rr: number, cc: number) => (refs?.get(addr(rr, cc)) === refs?.get(a) ? '0px' : '2px')
+                  const edges =
+                    peeking && refs.has(a)
+                      ? ({ '--et': r ? edge(r - 1, c) : '2px', '--eb': edge(r + 1, c), '--el': c ? edge(r, c - 1) : '2px', '--er': edge(r, c + 1) } as CSSProperties)
+                      : undefined
                   return (
-                    <td key={flash.has(a) ? `${c}-${changed.key}` : c} data-a={a} className={`${cls} ${flash.has(a) ? 'gs-new' : ''}`} onClick={onPick ? undefined : () => onInspect(a)}>
+                    <td key={flash.has(a) ? `${c}-${changed.key}` : peeking && refs.has(a) ? `${c}-p${peekKey}` : c} data-a={a} className={`${cls} ${flash.has(a) ? 'gs-new' : ''}`} style={edges} onClick={onPick ? undefined : () => onInspect(a)}>
                       {formatValue(v)}
                     </td>
                   )

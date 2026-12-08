@@ -9830,6 +9830,67 @@ kbd {
   border-right-color: #222a3f;
   border-left: 0;
 }
+/* えらぶ 問題の 選択肢の 中の セル番地・範囲：表計算アプリの 数式の ように 参照ごとに 色を つける
+   （暗い ボタンの 上でも 読める 明るい 色。表で 囲む 色と 同じ 系統） */
+.gq-rf {
+  color: var(--rf);
+  font-weight: bold;
+  white-space: nowrap;
+}
+.gq-rf.rc0 { --rf: #8db8ff; }
+.gq-rf.rc1 { --rf: #ff9690; }
+.gq-rf.rc2 { --rf: #cba6ff; }
+.gq-rf.rc3 { --rf: #74e3a0; }
+.gq-rf.rc4 { --rf: #ffbc6b; }
+.gq-rf.rc5 { --rf: #ff96cb; }
+.guide-choice.no .gq-rf {
+  color: inherit;
+}
+/* 選んだ 答えの 参照先を 表で 見せる：ポンと 囲みが 出る。まちがいは 点線（「そこは ここだよ」）、正解は 実線 */
+.gs-table.peek td.ref {
+  position: relative;
+  animation: gqPeekIn 0.36s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+.gs-table.peek.no td.ref {
+  --dash-x: repeating-linear-gradient(90deg, var(--rc) 0 6px, transparent 6px 10px);
+  --dash-y: repeating-linear-gradient(180deg, var(--rc) 0 6px, transparent 6px 10px);
+  background-color: color-mix(in srgb, var(--rc-bg) 70%, #fff);
+  background-image: var(--dash-x), var(--dash-x), var(--dash-y), var(--dash-y);
+  background-size:
+    100% var(--et),
+    100% var(--eb),
+    var(--el) 100%,
+    var(--er) 100%;
+  background-position: top, bottom, left, right;
+  background-repeat: no-repeat;
+  box-shadow: none;
+}
+.gs-table.peek.yes td.ref {
+  box-shadow:
+    inset 0 var(--et) var(--rc),
+    inset calc(-1 * var(--er)) 0 var(--rc),
+    inset 0 calc(-1 * var(--eb)) var(--rc),
+    inset var(--el) 0 var(--rc);
+}
+/* 囲みと 重なる「ここ」の 枠は 引かない（色の 囲みを 見せる） */
+.gs-table.peek td.ref.focus {
+  outline: none;
+}
+@keyframes gqPeekIn {
+  0% {
+    transform: scale(0.82);
+    opacity: 0;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gs-table.peek td.ref {
+    animation: none;
+  }
+}
 /* 日本語は 分かち書きの すき間で 折る（「どうな／る」の ような 途中の 折り返しを 防ぐ） */
 .guided .guide-q,
 .guided .gq-explain,

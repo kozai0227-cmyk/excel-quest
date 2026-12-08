@@ -195,3 +195,53 @@ export function colorParts(chips: string[]): { parts: FormulaPart[]; cells: Map<
   }
   return { parts, cells }
 }
+
+/** 文の 中の 一切れ：ref が あれば セル番地・範囲（色の 番号つき） */
+export interface RefSegment {
+  text: string
+  ref?: string
+  color?: number
+}
+
+// セル番地・範囲（$ つきも）。前後が 英数字の ときは 番地と みなさない（「A2B2」「LOG10(」「2B」など）
+// （古い iOS の Safari は 後読みが 使えないので、前の 1文字は 取りこんで あとで 外す）
+const REF_IN_TEXT = /(^|[^A-Za-z0-9$])(\$?[A-Z]{1,2}\$?\d{1,4}(?::\$?[A-Z]{1,2}\$?\d{1,4})?)(?![A-Za-z0-9(])/g
+
+/**
+ * 選択肢の 文から セル番地・範囲を 切り出す（"…" の 中の 文字や、「F2キー」の ような キーの 名前は 番地に しない）。
+ * colorOf は ステップ全体で 共有する（同じ セルは どの 選択肢でも 同じ 色）。
+ */
+export function refSegments(text: string, colorOf: Map<string, number>): RefSegment[] {
+  if (/F2\s*(キー|で|\(|（|key|for|to)/i.test(text) || /^(Press|押す)/.test(text)) return [{ text }]
+  const out: RefSegment[] = []
+  // "…" の 中は そのまま（文字列の 中の B6 は 参照ではない）
+  text.split(/("[^"]*")/).forEach((part, k) => {
+    if (k % 2 === 1) return out.push({ text: part })
+    let at = 0
+    for (const m of part.matchAll(REF_IN_TEXT)) {
+      const start = m.index + m[1].length
+      if (start > at) out.push({ text: part.slice(at, start) })
+      const key = m[2].replace(/\$/g, '')
+      let n = colorOf.get(key)
+      if (n === undefined) colorOf.set(key, (n = colorOf.size % REF_COLORS))
+      out.push({ text: m[2], ref: key, color: n })
+      at = start + m[2].length
+    }
+    if (at < part.length) out.push({ text: part.slice(at) })
+  })
+  return out.filter((s) => s.text)
+}
+
+/** 切り出した 参照 → 表の セルごとの 色（rows×cols の 外は 入れない） */
+export function refCellColors(segs: RefSegment[], rows: number, cols: number): Map<string, number> {
+  const cells = new Map<string, number>()
+  for (const s of segs) {
+    if (!s.ref) continue
+    const [a, b = a] = s.ref.split(':')
+    const p = parseAddr(a)
+    const q = parseAddr(b)
+    for (let r = Math.min(p.r, q.r); r <= Math.min(Math.max(p.r, q.r), rows - 1); r++)
+      for (let c = Math.min(p.c, q.c); c <= Math.min(Math.max(p.c, q.c), cols - 1); c++) if (!cells.has(addr(r, c))) cells.set(addr(r, c), s.color!)
+  }
+  return cells
+}
