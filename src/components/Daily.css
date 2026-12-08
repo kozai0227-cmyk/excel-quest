@@ -66,34 +66,97 @@
   list-style: none;
 }
 .dc-list li {
+  /* ミッションごとの 色（アイコンの 板と バー） */
+  --mc1: #8fd8ff;
+  --mc2: #3aa6f0;
   display: flex;
   align-items: center;
-  gap: 0.65em;
+  gap: 0.7em;
   animation: dcIn 0.36s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
 }
+.dc-list li.dc-m-win {
+  --mc1: #ff9c8a;
+  --mc2: #e8503c;
+}
+.dc-list li.dc-m-combo {
+  --mc1: #ffd36a;
+  --mc2: #f29a1e;
+}
+.dc-list li.dc-m-finish {
+  --mc1: #d4a8ff;
+  --mc2: #9a5cf0;
+}
+.dc-list li.done {
+  --mc1: #8af0a8;
+  --mc2: #2fbf63;
+}
+/* 3つの うち いくつ 終えたか */
+.dc-steps {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  margin: -0.1em 0 0.7em;
+}
+.dc-steps i {
+  flex: 1;
+  height: 0.32em;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  transition: background 0.3s;
+}
+.dc-steps i.on {
+  background: linear-gradient(90deg, #ffe88a, #f2b632);
+  box-shadow: 0 0 0.5em rgba(255, 210, 90, 0.45);
+}
+.dc-steps b {
+  flex: none;
+  margin-left: 0.35em;
+  font-size: 0.8em;
+  color: #ffe38a;
+}
+.dc-steps b small {
+  color: rgba(255, 255, 255, 0.5);
+  font-weight: normal;
+}
 .dc-ico {
+  position: relative;
   flex: none;
   display: grid;
   place-items: center;
-  width: 2em;
-  height: 2em;
-  border-radius: 0.6em;
-  font-size: 0.95em;
-  background: rgba(255, 255, 255, 0.08);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
-}
-.dc-list li.done .dc-ico {
-  color: #10341c;
-  font-weight: bold;
-  background: linear-gradient(#7ef0a0, #34c46a);
+  width: 2.3em;
+  height: 2.3em;
+  border-radius: 0.7em;
+  font-size: 1em;
+  background: linear-gradient(var(--mc1), var(--mc2));
   box-shadow:
-    inset 0 -0.12em 0 rgba(0, 0, 0, 0.18),
-    0 0 0.6em rgba(80, 230, 130, 0.35);
-  animation: dcPop 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+    inset 0 -0.16em 0 rgba(0, 0, 0, 0.22),
+    inset 0 0.1em 0 rgba(255, 255, 255, 0.35);
+}
+.dc-list li:not(.done):not(.going) .dc-ico {
+  /* まだ 手を つけて いない ものは 少し 落ちついた 色に */
+  filter: saturate(0.75) brightness(0.92);
+}
+/* 終えた ミッション：アイコンの 右下に 緑の チェック */
+.dc-tick {
+  position: absolute;
+  right: -0.32em;
+  bottom: -0.32em;
+  display: grid;
+  place-items: center;
+  width: 1.15em;
+  height: 1.15em;
+  border-radius: 50%;
+  font-size: 0.72em;
+  font-weight: bold;
+  line-height: 1;
+  color: #fff;
+  background: #22a854;
+  box-shadow: 0 0 0 0.16em #13213a;
+  animation: dcPop 0.42s cubic-bezier(0.3, 1.6, 0.5, 1) 0.35s both;
 }
 @keyframes dcPop {
   from {
-    transform: scale(0.6);
+    transform: scale(0);
   }
 }
 .dc-body {
@@ -101,50 +164,58 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.3em;
+  gap: 0.32em;
 }
 .dc-label {
   font-size: 0.92em;
   color: #fff;
 }
 .dc-list li.done .dc-label {
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(255, 255, 255, 0.62);
 }
-.dc-barrow {
-  display: flex;
-  align-items: center;
-  gap: 0.55em;
-}
+/* 太い バー：数は バーの まん中に */
 .dc-bar {
-  flex: 1;
-  height: 0.62em;
+  position: relative;
+  display: block;
+  height: 1.3em;
   border-radius: 999px;
   overflow: hidden;
-  background: rgba(0, 0, 0, 0.38);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  background: rgba(0, 0, 0, 0.4);
+  box-shadow: inset 0 0.08em 0.2em rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
 }
 .dc-bar i {
+  position: absolute;
+  inset: 0 auto 0 0;
   display: block;
-  height: 100%;
-  min-width: 0;
   border-radius: inherit;
-  background: linear-gradient(#8fd8ff, #3aa6f0);
-  box-shadow: inset 0 0.12em 0 rgba(255, 255, 255, 0.45);
+  background: linear-gradient(var(--mc1), var(--mc2));
+  box-shadow:
+    inset 0 0.14em 0 rgba(255, 255, 255, 0.35),
+    inset 0 -0.14em 0 rgba(0, 0, 0, 0.15);
   transition: width 0.5s cubic-bezier(0.2, 0.9, 0.3, 1);
+  /* 開いた ときに 0 から のびる */
+  animation: dcFill 0.7s cubic-bezier(0.2, 0.9, 0.3, 1) both;
 }
-.dc-list li.done .dc-bar i {
-  background: linear-gradient(#ffe88a, #f2b632);
+@keyframes dcFill {
+  from {
+    width: 0;
+  }
 }
 .dc-num {
-  flex: none;
-  min-width: 2.6em;
-  text-align: right;
-  font-size: 0.85em;
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 100%;
+  font-size: 0.78em;
+  line-height: 1;
+  letter-spacing: 0.04em;
   color: #fff;
+  text-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.55),
+    0 0 0.3em rgba(0, 0, 0, 0.4);
 }
-.dc-num small {
-  color: rgba(255, 255, 255, 0.55);
-  font-weight: normal;
+.dc-list li:not(.done):not(.going) .dc-num {
+  color: rgba(255, 255, 255, 0.7);
 }
 
 /* メニューの 中（小さめ） */
@@ -160,8 +231,8 @@
   gap: 0.4em;
 }
 .daily-card.compact .dc-ico {
-  width: 1.8em;
-  height: 1.8em;
+  width: 2em;
+  height: 2em;
 }
 .phone .screen .daily-card.compact {
   margin: 0 0 10px;
@@ -186,17 +257,19 @@
   min-width: 0;
   font-size: 12.5px;
 }
-.phone .daily-card.compact .dc-barrow {
-  flex: 0 0 34%;
-  gap: 6px;
+.phone .daily-card.compact .dc-bar {
+  flex: 0 0 36%;
+  height: 20px;
 }
 .phone .daily-card.compact .dc-num {
-  min-width: 2.4em;
-  font-size: 12px;
+  font-size: 11px;
+}
+.phone .daily-card.compact .dc-steps {
+  margin-bottom: 8px;
 }
 .phone .daily-card.compact .dc-ico {
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
   border-radius: 8px;
   font-size: 12.5px;
 }
@@ -353,13 +426,14 @@
 @media (prefers-reduced-motion: reduce) {
   .daily-card,
   .dc-list li,
-  .dc-list li.done .dc-ico,
+  .dc-tick,
   .dt-badge,
   .dt-check {
     animation: none;
   }
   .dc-bar i {
     transition: none;
+    animation: none;
   }
   /* 消える 合図に 使うので、ふわっと 出入りする だけ 残す */
   .daily-toast {
