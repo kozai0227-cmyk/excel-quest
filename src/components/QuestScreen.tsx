@@ -10,6 +10,9 @@ import { GUIDES } from '../data/guides'
 import { GuidedQuest } from './GuidedQuest'
 import { jingle, sfx } from '../game/sound'
 import { QuestClear } from './QuestClear'
+import { Portrait, type PortraitSrc } from './Portrait'
+import { withTerms } from './terms'
+import { SPEAKER_LOOKS } from '../data/maps'
 
 interface Props {
   quest: QuestDef
@@ -140,6 +143,10 @@ export function QuestScreen({ quest, onClear, onClose, exp }: Props) {
       </div>
     )
 
+  // PC：依頼人が 左の 列の いちばん上で 頼みごとを 話す（まちがえると 首を かしげる）
+  const asker: PortraitSrc | null = !puzzle && SPEAKER_LOOKS[quest.npc] ? { spec: SPEAKER_LOOKS[quest.npc] } : null
+  const ask = quest.intro[quest.intro.length - 1]
+
   return (
     <div className="quest-overlay qs-desk">
       <div className="quest">
@@ -155,6 +162,15 @@ export function QuestScreen({ quest, onClear, onClose, exp }: Props) {
         </header>
         <div className="quest-body">
           <aside className="quest-side">
+            {asker && ask && (
+              <section className={`qs-asker${feedback ? ' oops' : ''}`}>
+                <Portrait key={`f${tries}`} src={asker} className="qs-asker-face" />
+                <div className="qs-asker-body">
+                  <b className="qs-asker-name">{npcName(quest.npc)}</b>
+                  <p className="qs-asker-say">{withTerms(ask, 'quiz-term')}</p>
+                </div>
+              </section>
+            )}
             <section className="qs-card">
               <h3>
                 <span aria-hidden="true">🎯</span> {tr('やること', 'Task')}
@@ -163,7 +179,7 @@ export function QuestScreen({ quest, onClear, onClose, exp }: Props) {
                 {quest.task.map((t, i) => (
                   <li key={t} style={{ animationDelay: `${0.08 + i * 0.07}s` }}>
                     <span className="qs-num" aria-hidden="true">{i + 1}</span>
-                    <span>{t}</span>
+                    <span className="qs-task-text">{withTerms(t, 'quiz-term')}</span>
                   </li>
                 ))}
               </ol>
@@ -186,7 +202,7 @@ export function QuestScreen({ quest, onClear, onClose, exp }: Props) {
                 {quest.hints.slice(0, hints).map((h, i) => (
                   <p key={i} className="qs-hint">
                     <span className="qs-hint-no">{i + 1}</span>
-                    {h}
+                    <span className="qs-task-text">{withTerms(h, 'quiz-term')}</span>
                   </p>
                 ))}
                 {hints === 0 && <p className="qs-star">★ {tr('ヒントなしで クリアを めざそう', 'Try to clear it without hints')}</p>}
