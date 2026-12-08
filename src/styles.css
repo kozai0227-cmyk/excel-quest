@@ -4359,6 +4359,43 @@ kbd {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+/* えらぶ 問題：問題カードが あまった 高さを うけて、問題文を まん中に 大きく（Duolingo の 出題の ように 問題に 目が 行く） */
+.quiz-body.choice .quiz-card {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+.quiz-body.choice .quiz-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(120% 70% at 50% 55%, rgba(120, 160, 255, 0.12), transparent 70%);
+  pointer-events: none;
+}
+.quiz-body.choice .quiz-q {
+  position: relative;
+  margin: auto 0;
+  padding: 0.4em 0 0.6em;
+  text-align: center;
+  text-wrap: balance;
+  /* 問題文は 分かち書きなので、ことばの 切れ目（空白）で 折る（入りきらない 長い 語だけ 途中で 折る） */
+  word-break: keep-all;
+}
+.quiz-body.choice .quiz-q.fit-s {
+  font-size: 1.85em;
+  line-height: 1.45;
+}
+.quiz-body.choice .quiz-q.fit-m {
+  font-size: 1.55em;
+  line-height: 1.5;
+}
+/* 判定シートが 出たら、問題文は 少し 小さく して 答えと シートに 場所を ゆずる */
+.study-page.quiz.answered .quiz-body.choice .quiz-q {
+  padding: 0.2em 0 0.3em;
+}
 /* 問題文の 中の 関数名・数式・セル番地 */
 .quiz-term {
   padding: 0 0.18em;
@@ -4556,6 +4593,8 @@ kbd {
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
+  /* 「2列目のD行目」の 最後の 1字だけが 次の 行に 落ちない ように */
+  text-wrap: balance;
 }
 @media (hover: hover) {
   .quiz-choice:hover:not(:disabled) {
@@ -5023,6 +5062,12 @@ kbd {
 }
 .phone .quiz-q {
   font-size: 19px;
+}
+.phone .quiz-body.choice .quiz-q.fit-s {
+  font-size: 28px;
+}
+.phone .quiz-body.choice .quiz-q.fit-m {
+  font-size: 23px;
 }
 .phone .quiz-coach-face {
   width: 52px;
