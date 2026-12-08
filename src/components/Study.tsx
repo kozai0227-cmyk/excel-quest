@@ -300,17 +300,27 @@ function CourseMenu({
         </aside>
         <div className="sc-main">
           <div className="sc-feature">
-            <button key={opts[0].id} {...props(opts[0], 'feat weak', n++)}>
-              <span className="sc-icon">🎯</span>
+            {/* 苦手が ない ときは「エラー」に 見えない 落ちついた 空の 状態（✓ と これから たまる 場所の 説明）。ある ときは 数と「おすすめ」で 目を 引く */}
+            <button key={opts[0].id} {...props(opts[0], `feat weak ${weak.length ? 'has' : 'empty'}`, n++)}>
+              <span className="sc-icon" aria-hidden="true">
+                {weak.length ? '🎯' : '✓'}
+              </span>
               <span className="sc-body">
                 <b>{tr('苦手克服', 'Weak Spots')}</b>
                 <small>
                   {weak.length
                     ? tr(`まちがえた ${weak.length}問と 類題で 10問`, `${weak.length} missed + similar, 10 Qs`)
-                    : tr('まちがえた 問題は まだ ない', 'No missed questions yet')}
+                    : tr('まちがえた 問題が ここに たまるよ', 'Missed questions will collect here')}
                 </small>
               </span>
-              {weak.length > 0 && <span className="sc-count">{weak.length}</span>}
+              {weak.length > 0 ? (
+                <span className="sc-count" aria-label={tr(`苦手 ${weak.length}問`, `${weak.length} weak spots`)}>
+                  {weak.length}
+                </span>
+              ) : (
+                <span className="sc-clear">{tr('苦手 なし', 'All clear')}</span>
+              )}
+              {weak.length > 0 && <span className="sc-rec">{tr('おすすめ', 'Recommended')}</span>}
             </button>
             <button key={opts[1].id} {...props(opts[1], 'feat all', n++)}>
               <span className="sc-icon">📚</span>
