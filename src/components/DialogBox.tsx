@@ -5,7 +5,7 @@ import { Portrait, type PortraitSrc } from './Portrait'
 import { cue, sfx } from '../game/sound'
 import { npcName } from '../data/en'
 import { typeStep, useTextSpeed } from '../game/textSpeed'
-import { withTerms } from './terms'
+import { glueJa, withTerms } from './terms'
 import './DialogBox.css'
 
 /** 動きを 減らす 設定なら 文字送りを せず すぐ 全部 出す */
@@ -27,7 +27,7 @@ export function DialogBox({ req }: { req: DialogReq }) {
   const [page, setPage] = useState(0)
   const [shown, setShown] = useState(0)
   const [cursor, setCursor] = useState(0)
-  const text = req.pages[page] ?? ''
+  const text = glueJa(req.pages[page] ?? '')
   const typing = shown < text.length
   const last = page === req.pages.length - 1
   const choosing = last && !typing && !!req.choices

@@ -5,6 +5,7 @@ import { cue, sfx } from '../game/sound'
 import { tr } from '../game/lang'
 import { reduceMotion } from './QuestClear'
 import { typeStep, useTextSpeed } from '../game/textSpeed'
+import { glueJa } from './terms'
 import './StoryLine.css'
 
 /**
@@ -16,7 +17,7 @@ export function StoryLine({
   id,
   speaker,
   color,
-  text,
+  text: rawText,
   hint,
   onNext,
 }: {
@@ -28,6 +29,8 @@ export function StoryLine({
   hint?: boolean
   onNext(): void
 }) {
+  // 分かち書きで 折り返す ので、閉じかっこの 後ろで 行が 切れない ように つなぐ
+  const text = glueJa(rawText)
   const [cur, setCur] = useState(id)
   const [shown, setShown] = useState(() => (reduceMotion() ? text.length : 0))
   if (cur !== id) {
