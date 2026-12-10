@@ -114,6 +114,16 @@ button {
 .dialog-text {
   white-space: pre-wrap;
 }
+/* 会話・物語・戦闘の メッセージ窓：日本語は 分かち書きの すき間（と 句読点の 後）で 折り返す。
+   「手打ちしただ／ろ。」の ように 言葉の 途中で 切れたり、最後の 1〜2文字だけが 次の 行に 落ちたり しない ように。
+   すき間の ない 長い 語は overflow-wrap で どこでも 折れるので はみ出さない。英語は 行の 長さを そろえる（pretty） */
+.dialog-text,
+.sl-text {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  line-break: strict;
+  text-wrap: pretty;
+}
 .next {
   display: inline-block;
   margin-left: 0.3em;

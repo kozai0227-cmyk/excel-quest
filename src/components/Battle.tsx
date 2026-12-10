@@ -32,7 +32,7 @@ import { hasBossArt } from '../game/bossArt'
 import { cue, sfx, sfxNow, useBgm } from '../game/sound'
 import { dailyProgress } from '../game/daily'
 import { typeStep, useTextSpeed } from '../game/textSpeed'
-import { withTerms } from './terms'
+import { glueJa, withTerms } from './terms'
 
 interface Props {
   bossId: string
@@ -930,7 +930,9 @@ function BattleLog(p: {
   skip: { current: () => boolean }
   onNext(): void
 }) {
-  const { tone, body } = logTone(p.text, p.me, p.foe, p.foeLine)
+  const log = logTone(p.text, p.me, p.foe, p.foeLine)
+  const tone = log.tone
+  const body = glueJa(log.body)
   const [state, setState] = useState({ key: p.msgKey, shown: 0 })
   // メッセージが 変わったら 最初から 送りなおす（描画中に そろえて 前の 文が 一瞬 出るのを 防ぐ）
   const shown = state.key === p.msgKey ? state.shown : 0
